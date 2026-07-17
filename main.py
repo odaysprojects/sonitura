@@ -23,7 +23,7 @@ import config
 import prompts
 import screen
 import tts
-import typer
+import typist
 from codex_client import BackendError, get_backend
 
 BANNER = rf"""
@@ -136,7 +136,7 @@ class App:
             print(f"🗣️   you ({stt_ms:.0f}ms stt): {text}")
 
             if mode == "fast":
-                if typer.insert_text(text):
+                if typist.insert_text(text):
                     print(f"⌨️   typed in {(time.time() - t0) * 1000:.0f}ms total")
                 else:
                     print("📋  couldn't synthesize Cmd+V (grant Accessibility) — "
@@ -191,7 +191,7 @@ class App:
                 time.sleep(0.35)
             except Exception as e:
                 print(f"   ⚠️  field click failed: {e!r}")
-        if typer.insert_text(text):
+        if typist.insert_text(text):
             shown = text if len(text) <= 200 else text[:200] + "…"
             print(f"⌨️   typed: {shown}")
         else:

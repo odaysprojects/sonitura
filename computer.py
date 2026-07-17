@@ -13,7 +13,7 @@ import config
 import keys
 import prompts
 import screen
-import typer
+import typist
 
 ACTION_SCHEMA = {
     "type": "object",
@@ -92,7 +92,7 @@ def _execute(act):
     elif a == "move":
         _post_move(act["x"], act["y"])
     elif a == "type":
-        typer.insert_text(act["text"])
+        typist.insert_text(act["text"])
     elif a == "key":
         keys.post_combo(act["keys"])
     elif a == "scroll":

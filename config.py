@@ -48,9 +48,16 @@ LLM_TIMEOUT = int(os.environ.get("GLANCE_TIMEOUT", "240"))
 # into every voice query. Off by default: personal MCP servers can add seconds per call.
 CODEX_USER_CONFIG = _bool("GLANCE_CODEX_USER_CONFIG", False)
 
-# --- Text-to-speech (built-in macOS `say`) ---
-VOICE = os.environ.get("GLANCE_VOICE")  # e.g. "Samantha"; None -> system default voice
-SPEECH_RATE = os.environ.get("GLANCE_SPEECH_RATE")  # words per minute, e.g. "200"
+# --- Text-to-speech ---
+# "auto" (default): local Kokoro-82M via MLX when available — near-premium
+# quality, fully offline; falls back to the best installed `say` voice while
+# the model warms or on machines without MLX. "say" forces the old engine.
+TTS_ENGINE = os.environ.get("GLANCE_TTS", "auto")  # auto | kokoro | say
+TTS_VOICE = os.environ.get("GLANCE_TTS_VOICE", "af_heart")  # kokoro voice
+TTS_SPEED = float(os.environ.get("GLANCE_TTS_SPEED", "1.05"))
+KOKORO_MODEL = os.environ.get("GLANCE_KOKORO_MODEL", "prince-canuma/Kokoro-82M")
+VOICE = os.environ.get("GLANCE_VOICE")  # `say` voice; None -> best installed
+SPEECH_RATE = os.environ.get("GLANCE_SPEECH_RATE")  # say words/min, e.g. "200"
 
 # --- Pointer overlay ---
 POINTER = _bool("GLANCE_POINTER", True)

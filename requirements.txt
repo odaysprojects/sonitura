@@ -3,3 +3,6 @@ sounddevice>=0.4.6
 numpy
 pynput>=1.7.6
 pyobjc-framework-Cocoa>=10
+# local premium voice (Kokoro-82M on MLX; model downloads on first use)
+mlx-audio
+misaki[en]
