@@ -78,13 +78,13 @@ of a screen-aware assistant) — be conscious of what's on screen when you trigg
 **One command (terminal edition):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/burnban/glance/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash
 glance setup   # guided: rescue your AI history, pick an engine, build memory
 glance
 ```
 
 **Menu-bar app:** download `Glance.app` from the
-[latest release](https://github.com/burnban/glance/releases/latest)
+[latest release](https://github.com/SYFT8/glance/releases/latest)
 (macOS 13+, Apple Silicon), drag to Applications. Landing page: `site/index.html`.
 Building/signing your own DMG: [RELEASING.md](RELEASING.md).
 

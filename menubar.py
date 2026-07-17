@@ -332,7 +332,7 @@ def run_menubar():
 
         @objc.python_method
         def open_about(self):
-            subprocess.Popen(["open", "https://github.com/burnban/glance"])
+            subprocess.Popen(["open", "https://github.com/SYFT8/glance"])
 
     delegate = Delegate.alloc().init()
     nsapp.setDelegate_(delegate)

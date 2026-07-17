@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Glance installer (terminal edition) — one command, no Xcode, no API key needed.
 #
-#   curl -fsSL https://raw.githubusercontent.com/burnban/glance/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash
 #
 # Installs into ~/.glance/app with its own virtualenv and puts a `glance`
 # command on your PATH. Re-running updates in place. Nothing is installed
 # system-wide except the launcher symlink.
 set -euo pipefail
 
-REPO="${GLANCE_REPO:-https://github.com/burnban/glance}"
+REPO="${GLANCE_REPO:-https://github.com/SYFT8/glance}"
 DIR="${GLANCE_HOME_APP:-$HOME/.glance/app}"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
