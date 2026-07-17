@@ -156,18 +156,44 @@ class Speaker:
             self._speak_say(text)
 
     def _speak_kokoro(self, text, token):
+        # Playback goes through afplay in its own process ON PURPOSE: sharing
+        # PortAudio between playback and the microphone lets one interrupted
+        # clip wedge the library (paInternalError -9986) and kill all recording
+        # until restart.
+        import os
+        import tempfile
+        import wave
+
+        import numpy as np
+
+        made = []
+
+        def to_wav(audio):
+            os.makedirs(config.STATE_DIR, exist_ok=True)
+            f = tempfile.NamedTemporaryFile(dir=config.STATE_DIR, prefix="tts-",
+                                            suffix=".wav", delete=False)
+            with wave.open(f, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(KOKORO_SR)
+                w.writeframes((np.clip(audio, -1.0, 1.0) * 32767.0)
+                              .astype("<i2").tobytes())
+            f.close()
+            made.append(f.name)
+            return f.name
+
         try:
-            import sounddevice as sd
             sents = _split_sentences(text)
             pending = self._kokoro.synth(sents[0])
             for i in range(len(sents)):
                 if token != self._gen or pending is None:
                     return
-                sd.play(pending, KOKORO_SR)
+                proc = subprocess.Popen(["afplay", to_wav(pending)])
+                self._proc = proc
                 # overlap: synthesize the next sentence while this one plays
                 pending = (self._kokoro.synth(sents[i + 1])
                            if i + 1 < len(sents) else None)
-                sd.wait()
+                proc.wait()
         except Exception as e:
             print("   ⚠️  kokoro playback failed (%r) — falling back to say" % (e,))
             if token == self._gen:
@@ -175,6 +201,11 @@ class Speaker:
         finally:
             if token == self._gen:
                 self._busy = False
+            for path in made:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
 
     def _speak_say(self, text):
         cmd = ["say"]
@@ -189,14 +220,14 @@ class Speaker:
     def stop(self):
         self._gen += 1
         self._busy = False
-        try:
-            import sounddevice as sd
-            sd.stop()
-        except Exception:
-            pass
         if self._proc and self._proc.poll() is None:
             self._proc.terminate()
         self._proc = None
+
+    def is_talking(self):
+        """True while an utterance is being synthesized or played."""
+        return self._busy or (self._proc is not None
+                              and self._proc.poll() is None)
 
     def wait(self, timeout=90):
         """Block until the current utterance finishes playing (or timeout)."""

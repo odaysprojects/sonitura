@@ -62,6 +62,7 @@ class App:
         self.backend = get_backend()
         self.busy = False
         self.recording = False
+        self.followup = False
         self.cancelled = False
         self.agent_cancel = False
         self.shot = None  # (path, (w, h)) grabbed the moment the hotkey goes down
@@ -85,8 +86,11 @@ class App:
             threading.Thread(target=self._snap, daemon=True).start()
         try:
             self.recorder.start()
+            self.ui.status("listening", level=lambda: self.recorder.level,
+                           alive=lambda: self.recording)
         except Exception as e:
             self.recording = False
+            self.ui.status(None)
             print(f"   ❌ microphone failed: {e!r} (grant Microphone permission?)")
 
     def _snap(self):
@@ -98,13 +102,16 @@ class App:
         self.recording = False
         audio = self.recorder.stop()
         if self.cancelled:
+            self.ui.status(None)
             print("   cancelled.")
             return
         if audio is None:
+            self.ui.status(None)
             print("   (too short — ignored)")
             return
         chime("Pop")
         self.busy = True
+        self.ui.status("thinking", alive=lambda: self.busy)
         threading.Thread(target=self._process, args=(audio, mode),
                          daemon=True).start()
 
@@ -114,11 +121,13 @@ class App:
             self.recording = False
             self.cancelled = True
             self.recorder.stop()
+            self.ui.status(None)
 
     def on_escape(self):
         self.cancelled = True
         self.agent_cancel = True
         self.speaker.stop()
+        self.ui.status(None)
 
     # --- pipeline (worker thread) ---
 
@@ -129,6 +138,7 @@ class App:
             text = tr.transcribe(audio)
             stt_ms = (time.time() - t0) * 1000
             if not text:
+                self.ui.status(None)
                 print("   (heard nothing)")
                 return
             print(f"🗣️   you ({stt_ms:.0f}ms stt): {text}")
@@ -139,6 +149,7 @@ class App:
                 else:
                     print("📋  couldn't synthesize Cmd+V (grant Accessibility) — "
                           "it's on your clipboard")
+                self.ui.status(None)
                 return
 
             image, size = self.shot if self.shot else (None, None)
@@ -151,6 +162,7 @@ class App:
                     prompts.DICTATION.format(text=text), image=image)
                 final = self._insert(reply, size)
                 self._remember(text, f"[typed into the app] {final[:150]}")
+                self.ui.status(None)
                 return
 
             agent_task = self._match(text, config.AGENT_TRIGGERS)
@@ -167,12 +179,15 @@ class App:
                     prompts.DICTATION.format(text=text), image=image)
                 final = self._insert(reply, size)
                 self._remember(text, f"[typed into the app] {final[:150]}")
+                self.ui.status(None)
             else:
                 self._converse(text, image, size)
         except BackendError as e:
+            self.ui.status(None)
             print(f"   ❌ {e}")
             chime("Basso")
         except Exception as e:
+            self.ui.status(None)
             print(f"   ❌ unexpected error: {e!r}")
         finally:
             self.busy = False
@@ -216,6 +231,7 @@ class App:
 
     def _assistant_turn(self, text, image, size):
         """One exchange. Returns the spoken reply, or None when it typed instead."""
+        self.ui.status("thinking", alive=lambda: self.busy)
         reply = self.backend.ask(
             prompts.ASSISTANT.format(app=config.APP_NAME, text=text,
                                      history=self._history_block()),
@@ -225,12 +241,14 @@ class App:
             final = self._insert(typed, size)
             chime("Pop")
             self._remember(text, f"[typed into the app] {final[:150]}")
+            self.ui.status(None)
             return None
         clean, point = tts.extract_point(reply)
         print(f"💬  {clean}")
         if point and size:
             self.ui.point(point[0], point[1], size)
         self.speaker.speak(clean)
+        self.ui.status("speaking", alive=self.speaker.is_talking)
         self._remember(text, clean)
         return clean
 
@@ -241,13 +259,19 @@ class App:
             return None
         chime("Tink")
         print("🎤  listening for your answer… (just talk — silence or Esc skips)")
+        self.followup = True
+        self.ui.status("listening", level=lambda: self.recorder.level,
+                       alive=lambda: self.followup)
         try:
             audio = self.recorder.listen_until_silence(
                 cancelled=lambda: self.cancelled)
         except Exception as e:
             print(f"   ❌ follow-up mic failed: {e!r}")
             return None
+        finally:
+            self.followup = False
         if audio is None:
+            self.ui.status(None)
             print("   (no answer heard)")
             return None
         return self.transcriber.transcribe(audio)
@@ -268,6 +292,8 @@ class App:
         dry = " (DRY RUN)" if config.DRY_RUN else ""
         print(f"🖱️   screen agent{dry}: {task}   — press Esc to abort")
         chime("Submarine")
+        self.ui.status("agent",
+                       alive=lambda: self.busy and not self.agent_cancel)
 
         def on_step(step, act, size):
             print(f"    {step}. {act['action']:<12} {act['say']}")
@@ -279,6 +305,7 @@ class App:
                                     on_step=on_step)
         print(f"🖱️   {summary}")
         self.speaker.speak(summary)
+        self.ui.status("speaking", alive=self.speaker.is_talking)
         self._remember(f"agent, {task}", f"[screen agent] {summary}")
 
     def _run_coder(self, task, image):
@@ -290,6 +317,7 @@ class App:
         clean, _ = tts.extract_point(reply)
         print(f"🧑‍💻  {clean}")
         self.speaker.speak(clean)
+        self.ui.status("speaking", alive=self.speaker.is_talking)
         self._remember(f"code, {task}", f"[coding agent] {clean}")
 
     @staticmethod
@@ -367,10 +395,15 @@ class App:
                   "(sign in with your ChatGPT account)")
         else:
             print(f"   ✅ backend: {b.name} ({shutil.which(b.binary)})")
+        overlay_bits = []
+        if self.ui.indicator_enabled:
+            overlay_bits.append(f"status card ({config.INDICATOR_POS})")
         if self.ui.pointer_enabled:
-            print("   ✅ pointer overlay enabled")
+            overlay_bits.append("focus pointer")
+        if overlay_bits:
+            print("   ✅ overlay: " + " · ".join(overlay_bits))
         else:
-            print("   ➖ pointer overlay disabled (no tkinter, or GLANCE_POINTER=0)")
+            print("   ➖ overlay disabled (GLANCE_INDICATOR=0, GLANCE_POINTER=0)")
         try:
             from ApplicationServices import (AXIsProcessTrustedWithOptions,
                                              kAXTrustedCheckOptionPrompt)
@@ -452,10 +485,11 @@ def selftest():
         return ev is not None, "mouse/keyboard event synthesis available"
     check("Quartz event synthesis", quartz_events)
 
-    def tk():
-        import tkinter
-        return True, f"tk {tkinter.TkVersion}"
-    check("tkinter (pointer overlay)", tk)
+    def appkit():
+        from AppKit import NSScreen
+        f = NSScreen.mainScreen().frame()
+        return True, "main display %dx%d pt" % (f.size.width, f.size.height)
+    check("AppKit (overlay & status card)", appkit)
 
     print(f"\n{config.APP_NAME} selftest\n" + "-" * 46)
     for ok, label, note in results:
@@ -464,7 +498,7 @@ def selftest():
     print(" Interactive permissions (macOS asks on first real use):\n"
           "   Screen Recording, Microphone, Accessibility, Input Monitoring\n"
           "   → System Settings → Privacy & Security → grant to your terminal app")
-    optional = ("claude CLI (optional backend)", "tkinter (pointer overlay)")
+    optional = ("claude CLI (optional backend)",)
     failures = [label for ok, label, _note in results
                 if not ok and label not in optional]
     return 1 if failures else 0

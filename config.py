@@ -62,6 +62,19 @@ SPEECH_RATE = os.environ.get("GLANCE_SPEECH_RATE")  # say words/min, e.g. "200"
 # --- Pointer overlay ---
 POINTER = _bool("GLANCE_POINTER", True)
 
+# --- Status card (the "is it listening?" indicator) ---
+# A small card with the turning rosette appears while Sonitura listens,
+# composes, speaks, or works the screen. GLANCE_INDICATOR=0 hides it;
+# GLANCE_INDICATOR_POS picks the corner: top-right (default), top-left,
+# bottom-right, bottom-left (tr/tl/br/bl also accepted).
+INDICATOR = _bool("GLANCE_INDICATOR", True)
+_POS_ALIASES = {"tr": "top-right", "tl": "top-left",
+                "br": "bottom-right", "bl": "bottom-left"}
+_pos = os.environ.get("GLANCE_INDICATOR_POS", "top-right").strip().lower()
+INDICATOR_POS = _POS_ALIASES.get(_pos, _pos)
+if INDICATOR_POS not in _POS_ALIASES.values():
+    INDICATOR_POS = "top-right"
+
 # --- Voice-intent routing in assistant mode ---
 # "agent, <task>"  -> screen-control agent: clicks and types on your actual screen
 # "code, <task>"   -> coding agent with write access limited to AGENT_WORKSPACE

@@ -62,8 +62,8 @@ will warn, right-click → Open bypasses it locally. Never ship unsigned.
 
 - **arm64 only**: ctranslate2 (faster-whisper's engine) has no universal2 wheels.
   Intel Macs use the `install.sh` channel.
-- **tkinter pointer overlay is terminal-mode only** — the .app runs the menu-bar
-  loop instead (excluded in the spec, keeps the bundle smaller).
+- The overlay (pointer + status card) is AppKit-native and works in both the
+  .app and the terminal edition; tkinter is no longer used or bundled.
 - TCC permissions bind to bundle ID + signature: keep the signing identity stable
   across releases or users re-grant everything.
 - Sparkle auto-update is the next packaging milestone (see BLUEPRINT M4); until

@@ -11,24 +11,48 @@ import config
 MIN_SPEECH_RMS = 0.004
 
 
+def _fresh_stream(**kw):
+    """Open + start an InputStream, resetting PortAudio once on failure.
+
+    CoreAudio hiccups (interrupted playback, device switches, AirPods) can wedge
+    PortAudio into paInternalError -9986, after which every mic open fails until
+    the library is reinitialized — without this, only an app restart recovers."""
+    try:
+        stream = sd.InputStream(**kw)
+        stream.start()
+        return stream
+    except Exception:
+        try:
+            sd._terminate()
+            sd._initialize()
+        except Exception:
+            pass
+        stream = sd.InputStream(**kw)
+        stream.start()
+        return stream
+
+
 class Recorder:
     def __init__(self):
         self._stream = None
         self._chunks = []
         self._lock = threading.Lock()
+        self.level = 0.0  # live RMS of the last chunk — drives the status card
 
     def start(self):
         with self._lock:
             if self._stream is not None:
                 return
             self._chunks = []
-            self._stream = sd.InputStream(
+            self.level = 0.0
+            self._stream = _fresh_stream(
                 samplerate=config.SAMPLE_RATE, channels=1, dtype="float32",
                 callback=self._on_audio)
-            self._stream.start()
 
     def _on_audio(self, indata, frames, time_info, status):
         self._chunks.append(indata.copy())
+        if len(indata):
+            self.level = float(np.sqrt(np.mean(indata[:, 0] ** 2)))
 
     def stop(self):
         """Stop and return the captured audio (float32 mono @16k), or None if too short."""
@@ -38,6 +62,7 @@ class Recorder:
             self._stream.stop()
             self._stream.close()
             self._stream = None
+            self.level = 0.0
             chunks, self._chunks = self._chunks, []
         if not chunks:
             return None
@@ -56,9 +81,8 @@ class Recorder:
         """
         sr = config.SAMPLE_RATE
         chunks = []
-        stream = sd.InputStream(samplerate=sr, channels=1, dtype="float32",
-                                callback=lambda d, f, t, s: chunks.append(d.copy()))
-        stream.start()
+        stream = _fresh_stream(samplerate=sr, channels=1, dtype="float32",
+                               callback=lambda d, f, t, s: chunks.append(d.copy()))
         speech = False
         quiet = 0.0
         elapsed = 0.0
@@ -75,6 +99,7 @@ class Recorder:
                     dur = len(c) / sr
                     elapsed += dur
                     rms = float(np.sqrt(np.mean(c[:, 0] ** 2))) if len(c) else 0.0
+                    self.level = rms
                     levels.append(rms)
                     if threshold is None:
                         if elapsed >= 0.4:
@@ -95,6 +120,7 @@ class Recorder:
         finally:
             stream.stop()
             stream.close()
+            self.level = 0.0
         if not speech or not chunks:
             return None
         audio = np.concatenate(chunks)[:, 0]

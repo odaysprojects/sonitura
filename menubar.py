@@ -19,7 +19,6 @@ macOS 26). Hard-won design rules encoded here:
 """
 import os
 
-os.environ.setdefault("GLANCE_POINTER", "0")
 # Finder launches apps with a bare PATH (/usr/bin:/bin:…) — the official CLIs
 # live in Homebrew/npm land, so extend it or the .app can't find `codex`.
 os.environ["PATH"] = ":".join(
@@ -89,12 +88,14 @@ def speak(text):
 def run_menubar():
     import objc
     from AppKit import (NSApplication, NSApplicationActivationPolicyAccessory,
-                        NSMenu, NSMenuItem, NSStatusBar, NSWorkspace)
+                        NSImageLeft, NSImageOnly, NSMenu, NSMenuItem,
+                        NSStatusBar, NSWorkspace)
     from Foundation import NSObject, NSTimer
 
     import config
     import log
     import perms
+    import rosette
 
     log.setup()
 
@@ -137,7 +138,9 @@ def run_menubar():
             self.bar = NSStatusBar.systemStatusBar()
             self.item = self.bar.statusItemWithLength_(-1.0)
             self.item.setVisible_(True)
-            self.item.button().setTitle_("👁")
+            # the half-risen sun from the landing page, cut for the menu bar
+            self.item.button().setImage_(rosette.icon_image())
+            self.item.button().setImagePosition_(NSImageOnly)
             self._menu([("Starting…", None)])
             print("menu bar item created; booting…")
             NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
@@ -198,7 +201,8 @@ def run_menubar():
         @objc.python_method
         def go_live(self):
             print("go_live: starting voice core")
-            self.item.button().setTitle_("👁")
+            self.item.button().setTitle_("")
+            self.item.button().setImagePosition_(NSImageOnly)
             self._menu([
                 ("Hold ⌃ Control + ⌥ Option and talk · right-⌘ to dictate", None),
                 None,
@@ -228,7 +232,7 @@ def run_menubar():
 
         def checkCrowding_(self, _timer):
             """A full menu bar (notch Macs especially) gets new items ZERO
-            pixels — the app runs but the eye is invisible. Say so, once."""
+            pixels — the app runs but the icon is invisible. Say so, once."""
             if self.announced_hidden:
                 return
             try:
@@ -240,7 +244,7 @@ def run_menubar():
                 self.announced_hidden = True
                 print("status icon got zero width — menu bar is full")
                 dialog("Sonitura is running, but your menu bar is too full to "
-                       "show the eye icon (the notch plus existing icons).\n\n"
+                       "show its icon (the notch plus existing icons).\n\n"
                        "Everything still works: hold ⌃ Control + ⌥ Option and "
                        "talk.\n\nTo see the icon, ⌘-drag some other icons off "
                        "the menu bar, or remove Control Center modules in "
@@ -251,7 +255,8 @@ def run_menubar():
         @objc.python_method
         def start_wizard(self):
             print("wizard: starting")
-            self.item.button().setTitle_("👁⚠")
+            self.item.button().setTitle_("⚠")
+            self.item.button().setImagePosition_(NSImageLeft)
             entries = [("Finish setup — grant the permissions below", None), None]
             for name, title, _why, _ok, _req in STEPS:
                 entries.append(("⚪  " + title, (lambda n=name: perms.open_settings(n)),

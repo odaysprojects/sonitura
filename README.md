@@ -27,6 +27,10 @@ Open source, for macOS — and the mind is the ChatGPT plan you already pay for.
 | press **Esc** | stops the voice, cancels the recording, aborts the agent |
 
 It listens **only while the keys are held**. There is no wake word.
+While it listens, a small card in a screen corner carries the engraving from
+the landing page, turning under your voice — then *composing*, *speaking*,
+*at work* — so you never wonder whether the keys registered. (`GLANCE_INDICATOR=0`
+hides it; it never appears in the screenshots the assistant reads.)
 
 ## The stack
 
@@ -76,7 +80,7 @@ terminal app if you use the terminal edition.
 
 ```bash
 git clone https://github.com/SYFT8/sonitura && cd sonitura
-python3.12 -m venv .venv                      # 3.11–3.12; tkinter needed for the pointer
+python3.12 -m venv .venv                      # 3.11–3.12
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python main.py --selftest
 .venv/bin/python main.py
@@ -176,6 +180,8 @@ kept for compatibility):
 | `GLANCE_TTS_VOICE` | `af_heart` | Kokoro voice |
 | `GLANCE_TTS_SPEED` | `1.05` | speech speed |
 | `GLANCE_POINTER` | `1` | `0` disables the on-screen pointer |
+| `GLANCE_INDICATOR` | `1` | `0` hides the status card (the listening indicator) |
+| `GLANCE_INDICATOR_POS` | `top-right` | card corner: `top-right` / `top-left` / `bottom-right` / `bottom-left` |
 | `GLANCE_AGENT_MAX_STEPS` | `8` | step cap for the screen agent |
 | `GLANCE_DRY_RUN` | `0` | `1` = agent prints actions instead of performing them |
 | `GLANCE_TIMEOUT` | `240` | seconds before a model call is abandoned |
@@ -192,8 +198,8 @@ for a spoken screen answer, **~5s per step** for the screen agent.
   Intel Macs use the terminal install.
 - Screen-agent accuracy depends on the model's visual grounding — start with
   `GLANCE_DRY_RUN=1` to build trust.
-- Main display only for now; the pointer overlay may not float above
-  full-screen apps.
+- Main display only for now (pointer and status card float above full-screen
+  apps on the main screen).
 - macOS re-confirms Screen Recording permission periodically (OS-wide
   behavior, one click when it appears).
 
