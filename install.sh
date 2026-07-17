@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sonitura installer (terminal edition) — one command, no Xcode, no API key needed.
 #
-#   curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/master/install.sh | bash
 #
 # Installs into ~/.sonitura/app with its own virtualenv and puts a `sonitura`
 # command on your PATH. Re-running updates in place. Nothing is installed

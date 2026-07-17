@@ -52,7 +52,7 @@ Current builds are not yet notarized: **right-click → Open** the first time.
 **The terminal edition** — one command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/master/install.sh | bash
 sonitura setup   # guided, ~2 min: rescue your AI history, pick an engine, build memory
 sonitura
 ```
