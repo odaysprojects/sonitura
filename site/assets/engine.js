@@ -94,7 +94,7 @@
         new ResizeObserver(() => { clearTimeout(to); to = setTimeout(() => this._resize(), 120); })
           .observe(canvas);
       }
-      this._loop();
+      if (!REDUCED) this._loop();   /* under reduced motion the plate is printed once */
     }
 
     _resize() {
@@ -112,10 +112,11 @@
       } else {
         this.cx = w / 2; this.cy = h / 2;
         this.small = Math.min(w, h) < 230;   /* seals show the heart alone */
-        this.scale = (Math.min(w, h) / 2) / (this.small ? 362 : 490);
+        this.scale = (Math.min(w, h) / 2) / (this.small ? 180 : 490);
       }
       this.bands = this._compose();
       this._bake();
+      this._blit(0);
     }
 
     /* The plate. Three turned bands, separated by plain rings —
@@ -125,36 +126,44 @@
       const B = [];
       const rr = mulberry32((SEED ^ 0x9E3779B9) >>> 0);
       const p0 = rr() * TAU, p1 = rr() * TAU, p2 = rr() * TAU;
+      /* small plates take a coarser cut, so the lattice never mushes */
+      const fine = this.scale > 0.26;
+      const nHeart = fine ? 48 : 36, nMid = fine ? 60 : 42, nOut = fine ? 84 : 56;
+      this.maxN = nOut;
 
-      /* the heart — a tight rosette lattice */
-      for (let k = 0; k < 22; k++) {
-        const R = 44 + k * 5;
-        B.push({ r: R, waves: [[48, R * 0.068, p0 + k * 0.34], [7, R * 0.05, -k * 0.22]],
-                 a1: 0.58, a2: 0.88 });
+      /* the boss — a quiet centre no burin touches */
+      B.push({ kind: "circle", r: 46, a: 0.45, w: 0.5 });
+      B.push({ kind: "circle", r: 51, a: 0.7, w: 0.6 });
+
+      /* the heart — a rosette lattice with air between the cuts */
+      for (let k = 0; k < 13; k++) {
+        const R = 59 + k * 7;
+        B.push({ r: R, waves: [[nHeart, R * 0.058, p0 + k * 0.42], [7, R * 0.045, -k * 0.26]],
+                 a1: 0.55, a2: 0.84 });
       }
       B.push({ kind: "circle", r: 158, a: 0.75, w: 0.6 });
       B.push({ kind: "circle", r: 162.5, a: 0.6, w: 0.5 });
 
-      /* the wide band — interference lattice, moiré does the shading */
-      for (let k = 0; k < 40; k++) {
-        B.push({ r: 172 + k * 4.1, waves: [[60, 8.6, p1 + k * 0.55], [11, 4.8, -k * 0.4]],
-                 a1: 0.55, a2: 0.85 });
+      /* the wide band — an open weave; paper does half the work */
+      for (let k = 0; k < 22; k++) {
+        B.push({ r: 172 + k * 6.8, waves: [[nMid, 7.4, p1 + k * 0.72], [11, 4.0, -k * 0.5]],
+                 a1: 0.48, a2: 0.78 });
       }
       B.push({ kind: "circle", r: 338, a: 0.75, w: 0.6 });
       B.push({ kind: "circle", r: 343, a: 0.6, w: 0.5 });
 
-      /* the outer band — finer cut, higher count */
-      for (let k = 0; k < 30; k++) {
-        B.push({ r: 352 + k * 4.0, waves: [[84, 6.6, p2 - k * 0.5], [13, 3.8, k * 0.31]],
-                 a1: 0.5, a2: 0.8 });
+      /* the outer band — finer, sparser cut */
+      for (let k = 0; k < 16; k++) {
+        B.push({ r: 352 + k * 6.9, waves: [[nOut, 5.4, p2 - k * 0.62], [13, 3.2, k * 0.4]],
+                 a1: 0.44, a2: 0.72 });
       }
 
       /* the rim */
       let bands = B;
-      if (this.small) {
-        bands = B.filter(b => b.r <= 345);
-        bands.push({ kind: "circle", r: 352, a: 0.8, w: 0.7 },
-                   { kind: "circle", r: 357, a: 0.55, w: 0.5 });
+      if (this.small) {              /* seals: the heart alone, cleanly re-rimmed */
+        bands = B.filter(b => b.r <= 165);
+        bands.push({ kind: "circle", r: 171, a: 0.8, w: 0.7 },
+                   { kind: "circle", r: 176, a: 0.55, w: 0.5 });
       } else {
         bands.push({ kind: "circle", r: 478, a: 0.8, w: 0.7 },
                     { kind: "circle", r: 483.5, a: 0.8, w: 0.5 });
@@ -173,7 +182,8 @@
       ctx.save();
       ctx.translate(this.cx, this.cy);
       const lw = Math.max(0.42, 0.55 * Math.min(1, this.scale * 2.6));
-      const segs = this.scale > 0.3 ? 460 : 300;
+      /* sample the highest cut at ≥9 points per period — a sine, not a chevron */
+      const segs = Math.min(940, Math.max(300, (this.maxN || 60) * 9.5) | 0);
       const half = this.mode === "sun";
       const a0 = half ? Math.PI : 0, a1 = TAU;
       const swellAmp = 1 + env * 0.16;          /* the lathe does not inflate */
@@ -257,6 +267,7 @@
         if (this.revealT < 1) {                       /* the engraving arrives */
           this.revealT = Math.min(1, this.revealT + dt / 1.4);
           this._bake(); this._blit(0);
+          this._settled = false;
         } else if (this.listening || this.env > 0.012) {
           const target = this.listening ? this.speech.tick(dt) : 0;
           this.env += (target - this.env) * Math.min(1, dt * (this.listening ? 14 : 5));
@@ -264,10 +275,21 @@
           const ctx = this.c.getContext("2d");
           ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
           this._paintPlate(ctx, this.phase, this.env, 1);
-        } else if (!REDUCED) {                        /* at rest: barely turning */
+          this._settled = false;
+        } else {                                      /* at rest */
           this.env = 0;
-          this.angle += dt * 0.0026;                  /* ≈ one turn in 40 minutes */
-          this._blit(this.angle);
+          if (!this._settled) {                       /* one clean print, then stillness */
+            this._settled = true;
+            this._bake(); this._blit(this.mode === "disc" ? this.angle : 0);
+          }
+          if (this.mode === "disc") {                 /* medallions barely turn */
+            this.angle += dt * 0.0026;                /* ≈ one turn in 40 minutes */
+            if (Math.abs(this.angle - (this._shownAngle || 0)) > 0.0018) {
+              this._shownAngle = this.angle;
+              this._blit(this.angle);
+            }
+          }
+          /* the sun holds still: a printed plate does not tilt off its horizon */
         }
         requestAnimationFrame(step);
       };
@@ -324,8 +346,8 @@
         ctx.closePath(); ctx.fill();
       }
     };
-    if (REDUCED || !("IntersectionObserver" in window)) { draw(w); return; }
-    draw(0);
+    draw(w);   /* fully inked at once — print and full-page captures included */
+    if (REDUCED || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver((es) => {
       if (!es.some(e => e.isIntersecting)) return;
       io.disconnect();
@@ -346,6 +368,17 @@
   class WaveStrip {
     constructor(canvas) {
       this.c = canvas;
+      this._rasterize();
+      if ("ResizeObserver" in window) {
+        let to = null;
+        new ResizeObserver(() => {
+          clearTimeout(to);
+          to = setTimeout(() => { this._rasterize(); }, 150);
+        }).observe(canvas);
+      }
+    }
+    _rasterize() {
+      const canvas = this.c;
       const dpr = this.dpr = Math.min(2.5, devicePixelRatio || 1);
       this.w = canvas.clientWidth || 520; this.h = canvas.clientHeight || 56;
       canvas.width = this.w * dpr; canvas.height = this.h * dpr;

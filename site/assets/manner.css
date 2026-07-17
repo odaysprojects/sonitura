@@ -22,7 +22,7 @@
   --paper-shade: #ECE5D4;   /* a recessed well              */
   --ink:         #221D12;   /* iron gall                    */
   --ink-mid:     #5C5343;
-  --ink-faint:   #8B8069;
+  --ink-faint:   #766B54;
   --rule:        #CBC2AB;   /* the hairline                 */
   --rule-soft:   #DAD2BE;
   --oxblood:     #702F21;
@@ -37,7 +37,7 @@
   --measure: 61ch;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
 [hidden] { display: none !important; }
 
 body {
@@ -149,7 +149,7 @@ a:hover { color: var(--oxblood); text-decoration-color: var(--oxblood); }
 .leaders li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; }
 .leaders .term { font-family: var(--text); text-transform: uppercase; font-size: 11px;
   letter-spacing: 0.22em; color: var(--ink); white-space: nowrap; }
-.leaders .dots { flex: 1; min-width: 24px; height: 2px; transform: translateY(-3px);
+.leaders .dots { flex: 1; min-width: 24px; height: 2px; transform: translateY(-1px);
   background-image: radial-gradient(circle, #A79C80 0.9px, transparent 1.15px);
   background-size: 8px 2px; background-repeat: repeat-x; background-position: 0 50%; }
 .leaders .worth { text-align: right; max-width: 34em; font-size: 15.5px;
@@ -174,8 +174,10 @@ figcaption, .figcap { font-family: var(--text); text-transform: uppercase;
 
 /* ---------- the seal ---------- */
 .seal { position: relative; width: 118px; height: 118px; cursor: pointer;
-  background: transparent; border: 1px solid rgba(34,29,18,0.6); border-radius: 50% !important;
-  display: grid; place-items: center; transition: transform .08s ease; }
+  background: transparent; border: 1px solid rgba(34,29,18,0.6); border-radius: 50%;
+  display: grid; place-items: center; transition: transform .08s ease;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; }
 .seal::before { content: ""; position: absolute; inset: 5px; border-radius: 50%;
   border: 1px solid rgba(34,29,18,0.22); }
 .seal canvas { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px);
@@ -197,7 +199,7 @@ figcaption, .figcap { font-family: var(--text); text-transform: uppercase;
   background: var(--paper);
   border-bottom: 1px solid var(--rule); }
 .masthead-in { display: flex; align-items: center; gap: 26px;
-  padding: 15px 10px 13px; }
+  padding: 34px 10px 14px; }   /* content sits clear below the plate frame's top rule */
 .masthead nav { margin-left: auto; display: flex; gap: 26px; align-items: baseline; }
 .masthead nav a { font-family: var(--text); text-transform: uppercase; font-size: 10px;
   letter-spacing: 0.22em; color: var(--ink-mid); text-decoration: none; }

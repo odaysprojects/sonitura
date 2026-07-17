@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glance — a quiet assistant for the Macintosh</title>
-<meta name="description" content="Hold a key and ask. Glance sees your screen, answers aloud, types where your cursor waits — riding the ChatGPT plan you already keep. Open source, for macOS.">
-<meta property="og:title" content="Glance — a quiet assistant for the Macintosh">
-<meta property="og:description" content="Hold a key and ask. It has already seen your screen. Open source; the intelligence is the subscription you already pay for.">
+<title>Glance — a voice assistant that sees your screen</title>
+<meta name="description" content="Hold a key and ask. Glance looks at your screen as you speak, answers aloud, types where your cursor waits — riding the ChatGPT plan you already keep. Open source, for macOS.">
+<meta property="og:title" content="Glance — a voice assistant that sees your screen">
+<meta property="og:description" content="Hold a key and ask. It looks as you speak. Open source; the mind is the subscription you already keep.">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%23F4EFE3"/><circle cx="32" cy="32" r="26" fill="none" stroke="%23221D12" stroke-width="2"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="%23221D12" stroke-width="1" opacity=".45"/><text x="32" y="43" font-family="Georgia,serif" font-size="30" text-anchor="middle" fill="%23221D12">G</text></svg>'>
 <link rel="stylesheet" href="assets/manner.css">
 <style>
@@ -15,16 +15,12 @@
 /* ---------- hero ---------- */
 .hero { position: relative; display: grid;
         grid-template-rows: auto minmax(190px, 1fr);
-        min-height: calc(100svh - 64px); overflow: hidden; }
+        min-height: calc(100svh - 88px); overflow: hidden; }
 .hero > * { min-width: 0; }
 .hero-in { text-align: center; margin-top: clamp(28px, 5vh, 62px); }
 
-.warrant { display: inline-flex; align-items: center; gap: 16px; }
-.warrant i { width: 4px; height: 4px; background: var(--ink-mid);
-             transform: rotate(45deg); flex: none; }
-
 .wordmark { font-size: clamp(64px, 10.5vw, 142px); letter-spacing: 0.20em;
-            padding-left: 0.20em; margin: clamp(14px, 2.8vh, 26px) 0 0;
+            padding-left: 0.20em; margin: 0;
             color: var(--ink); }
 .wordmark-rule { max-width: 420px; margin: clamp(14px, 2.4vh, 24px) auto; }
 
@@ -35,27 +31,24 @@
 
 .horizon-wrap { position: relative; margin-top: 22px; min-height: 190px;
                 display: flex; flex-direction: column; justify-content: flex-end; }
-.plate-room { position: relative; flex: 1; min-height: 160px; }
+.plate-room { position: relative; flex: 1; min-height: 215px; }
 #plate { position: absolute; bottom: 0; left: 0; right: 0; margin: 0 auto;
          width: min(1120px, 96vw); height: min(100%, 480px); }
-.horizon { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 2;
-           overflow: hidden; }
-.figrow { display: flex; justify-content: space-between; align-items: baseline;
-          gap: 26px; padding-top: 30px; padding-bottom: 14px; }
-.figrow .figcap { white-space: nowrap; }
-.figrow .sourceline { white-space: normal; text-align: left; }
+.horizon { overflow: hidden; }
+.figrow { display: flex; justify-content: center; align-items: baseline;
+          gap: 26px; padding-top: 12px; padding-bottom: 16px; text-align: center; }
 
 /* ---------- chapters ---------- */
 .chapter { padding: clamp(60px, 9vh, 96px) 0 26px; }
-.chapterhead { position: relative; text-align: center;
-               margin-bottom: clamp(36px, 6vh, 58px); }
-.chapterhead .numeral { position: absolute; left: 0; top: 10px; }
+.chapterhead { text-align: center; margin-bottom: clamp(36px, 6vh, 58px); }
 .chapterhead h2 { font-size: clamp(30px, 4vw, 40px); letter-spacing: 0.01em; }
 .chapterlede { font-size: 15px; color: var(--ink-mid); max-width: 52ch;
                margin: 16px auto 0; text-wrap: balance; }
 
 .divider { display: flex; justify-content: center; padding: clamp(26px, 4.5vh, 44px) 0; }
 .divider canvas { width: 300px; height: 22px; }
+
+#manner { padding-top: clamp(96px, 13vh, 140px); }
 
 /* ---------- I. the manner ---------- */
 .clauses { list-style: none; max-width: 980px; margin: 0 auto; }
@@ -83,14 +76,17 @@
   text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.26em;
   color: var(--ink-faint); min-height: 2.6em; }
 
-.exchange { min-height: 176px; }
+.exchange { min-height: 214px; }
+.exchange.ghost .xval, .exchange.ghost .xlbl,
+.exchange.ghost .xval.typedline { color: var(--ink-faint); }
 .xrow { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 22px;
         padding: 13px 0; align-items: baseline; }
 .xrow + .xrow { border-top: 1px solid var(--rule-soft); }
 .xrow .xlbl { font-family: var(--text); text-transform: uppercase; font-size: 9.5px;
   letter-spacing: 0.26em; color: var(--ink-faint); }
 .xrow .xval { font-size: 16.5px; min-height: 1.6em; }
-.xrow .xval.spoken-q { quotes: "\201C" "\201D"; }
+.xrow .xval.spoken-q:not(:empty)::before { content: "\201C"; }
+.xrow .xval.spoken-q:not(:empty)::after { content: "\201D"; }
 .xrow .xval.seen { font-size: 15px; color: var(--ink-mid); }
 .xrow .xval.typedline { font-family: var(--type); font-size: 14px; }
 .xrow .aside-note { display: block; grid-column: 2; margin-top: 2px;
@@ -111,7 +107,7 @@
                max-width: 1040px; margin: 0 auto; }
 .passage { font-size: 17.5px; }
 .passage .dropcap::first-letter { font-family: var(--display); float: left;
-  font-size: 86px; line-height: 0.76; padding: 9px 14px 0 0; color: var(--ink); }
+  font-size: 108px; line-height: 0.76; padding: 4px 14px 0 0; color: var(--ink); }
 .passage p + p { margin-top: 1.2em; }
 .passage .path { font-family: var(--type); font-size: 14px; }
 .specimen { padding: 30px 34px 24px; }
@@ -119,6 +115,7 @@
   border-bottom: 1px solid var(--rule-soft); padding-bottom: 12px; margin-bottom: 18px; }
 .specimen .typed .h { color: var(--oxblood); }
 .specimen .typed .dim { color: var(--ink-faint); }
+.specimen .typed .li { display: block; padding-left: 2ch; text-indent: -2ch; }
 .specimen figcaption { margin-top: 20px; }
 
 /* ---------- IV. particulars ---------- */
@@ -167,13 +164,20 @@
   .demo-card { padding: 36px 30px 30px 64px; }
   .masthead nav a:not(.gh) span { display: none; }
   .masthead nav a:not(.gh)::before { content: attr(data-n); }
-  .masthead nav { gap: 18px; }
+  .masthead nav { gap: 14px; }
+  .masthead nav a { padding: 10px 5px; }
+  .ledger::before { left: 20px; }
   .tariff { padding: 34px 28px 30px; }
-  .chapterhead .numeral { position: static; display: block; margin-bottom: 14px; }
-  .figrow { flex-direction: column; gap: 8px; align-items: flex-start; }
 }
 @media (max-width: 720px) {
   .btn { letter-spacing: 0.22em; padding: 15px 24px 13px 26px; }
+  .xrow { grid-template-columns: 1fr; gap: 3px 0; }
+  .xrow .aside-note { grid-column: 1; }
+  .leaders .dots { display: none; }
+  .cmdwell code { white-space: pre-wrap; word-break: break-all; }
+}
+@media (max-width: 480px) {
+  .wordmark { font-size: clamp(44px, 16.5vw, 64px); }
 }
 </style>
 </head>
@@ -190,11 +194,11 @@
             text-anchor="middle" fill="#221D12">G</text>
     </svg>
     <nav aria-label="Contents">
-      <a href="#manner" data-n="I"><span>The Manner</span></a>
-      <a href="#demonstration" data-n="II"><span>A Demonstration</span></a>
-      <a href="#memory" data-n="III"><span>The Memory</span></a>
-      <a href="#particulars" data-n="IV"><span>Particulars</span></a>
-      <a href="#delivery" data-n="V"><span>Delivery</span></a>
+      <a href="#how" data-n="I" aria-label="How it works"><span>How it works</span></a>
+      <a href="#demo" data-n="II" aria-label="Demo"><span>Demo</span></a>
+      <a href="#memory" data-n="III" aria-label="Memory"><span>Memory</span></a>
+      <a href="#details" data-n="IV" aria-label="Details"><span>Details</span></a>
+      <a href="#download" data-n="V" aria-label="Download"><span>Download</span></a>
       <a class="gh" href="https://github.com/SYFT8/glance">GitHub</a>
     </nav>
   </div>
@@ -205,68 +209,57 @@
 <!-- ==================== the sheet's face ==================== -->
 <section class="hero" aria-label="Glance">
   <div class="sheet hero-in">
-    <p class="sc warrant"><i></i>By appointment to the owner of this Macintosh<i></i></p>
     <h1 class="wordmark">GLANCE</h1>
     <hr class="rule-fleuron wordmark-rule"><!-- lozenge inserted by script -->
     <p class="dictum">Hold a key and ask. It looks at your screen as you speak,
        answers aloud, types where your cursor waits, and points at the spot
        that matters.</p>
     <div class="hero-acts">
-      <a class="btn" href="#delivery">Take Delivery</a>
+      <a class="btn" href="#download">Download</a>
     </div>
   </div>
   <div class="horizon-wrap">
     <div class="plate-room">
       <canvas id="plate" aria-label="An engine-turned rosette, engraved fresh for this visit"></canvas>
-      <div class="horizon"><div class="microprint" id="microprint" aria-hidden="true"></div></div>
     </div>
+    <div class="horizon"><div class="microprint" id="microprint" aria-hidden="true"></div></div>
     <div class="sheet figrow">
-      <span class="figcap sourceline">The mind is the ChatGPT plan you already keep —
-        nothing further to buy, nothing reported home</span>
-      <span class="figcap" id="platecap">Fig. I — the engine, at rest</span>
+      <span class="figcap">Free · open source · runs on the ChatGPT plan you already pay for</span>
     </div>
   </div>
 </section>
 
-<!-- ==================== I. the manner ==================== -->
-<section class="chapter" id="manner">
+<!-- ==================== I. how it works ==================== -->
+<section class="chapter" id="how">
   <div class="sheet">
     <header class="chapterhead">
-      <span class="sc numeral">§ I</span>
-      <h2>The Manner</h2>
+      <h2>How it works</h2>
     </header>
     <ol class="clauses">
       <li class="clause">
-        <p class="body"><span class="versal">First</span> — It listens only while the
-          keys are held. Released, it is deaf. There is no wake-word, and nothing
-          records but your intent.</p>
-        <p class="note">fn + Control, held<br>⌃ ⌥ serves equally</p>
+        <p class="body"><span class="versal">Talk</span> — Hold fn + Control and ask
+          about whatever is on screen. It answers out loud, briefly. It listens only
+          while the keys are held — there is no wake word.</p>
+        <p class="note">a spoken answer in about six seconds<br>
+           <span class="manicule">☞</span> it marks the spot on screen</p>
       </li>
       <li class="clause">
-        <p class="body"><span class="versal">Second</span> — Ask about whatever you
-          are looking at, and it answers in a voice — briefly, and only once.
-          When the spot matters, it points.</p>
-        <p class="note">A spoken answer in about six seconds<br>
-           <span class="manicule">☞</span> a small, polite insistence</p>
+        <p class="body"><span class="versal">Write</span> — Add ⌘ and your rambling
+          comes back written for the app you're in — a reply in Mail, a command in
+          Terminal, a prompt in the editor — typed where your cursor stands.</p>
+        <p class="note">right ⌘ alone types you verbatim,<br>in 0.4 seconds</p>
       </li>
       <li class="clause">
-        <p class="body"><span class="versal">Third</span> — Add ⌘ to the hold, and
-          your rambling returns composed for the very app you are in — a reply in
-          Mail, a command in Terminal, a prompt in the editor — typed where your
-          cursor stands.</p>
-        <p class="note">Right ⌘ alone types you verbatim,<br>in four-tenths of a second</p>
+        <p class="body"><span class="versal">Act</span> — Say <em>“agent, …”</em> and
+          it clicks and types on your screen, one visible step at a time. It won't
+          press Send on its own, and Esc stops it.</p>
+        <p class="note">say “code, …” for a coding agent<br>in its own workspace</p>
       </li>
       <li class="clause">
-        <p class="body"><span class="versal">Fourth</span> — Say <em>“agent,”</em> and
-          it works the screen itself: your own cursor, one visible step at a time.
-          It will not press Send unbidden, and Esc halts it mid-stride.</p>
-        <p class="note">Say “code,” and a coding agent<br>keeps to its own workshop</p>
-      </li>
-      <li class="clause">
-        <p class="body"><span class="versal">Fifth</span> — It remembers. Distilled
-          at idle hours from your own transcripts into a ledger of your work —
-          kept here, in plain writing, yours to edit or to burn.</p>
-        <p class="note"><span class="path">~/.glance</span> — plain Markdown,<br>never uploaded</p>
+        <p class="body"><span class="versal">Remember</span> — It keeps a private
+          profile of you, built from your own transcripts — local, plain Markdown,
+          yours to edit or delete.</p>
+        <p class="note"><span class="path">~/.glance</span> — never uploaded</p>
       </li>
     </ol>
   </div>
@@ -275,19 +268,18 @@
 <div class="divider"><canvas class="fleuron" aria-hidden="true"></canvas></div>
 
 <!-- ==================== II. a demonstration ==================== -->
-<section class="chapter" id="demonstration" style="padding-top:0">
+<section class="chapter" id="demo" style="padding-top:0">
   <div class="sheet">
     <header class="chapterhead">
-      <span class="sc numeral">§ II</span>
-      <h2>A Demonstration</h2>
-      <p class="chapterlede">Press and hold the seal, as you would the keys.
-         Say nothing. Then let go.</p>
+      <h2>The demo</h2>
+      <p class="chapterlede">Press and hold, as you would the keys.
+         Nothing is recorded.</p>
     </header>
 
     <div class="card ledger demo-card">
       <div class="demo-grid">
         <div class="seal-col">
-          <button class="seal" id="seal" aria-label="Press and hold for a demonstration">
+          <button class="seal" id="seal" aria-label="Press and hold to run the demo">
             <canvas id="sealplate"></canvas>
             <span class="g">G</span>
             <span class="ring" aria-hidden="true">
@@ -299,10 +291,10 @@
           <span class="seal-hint" id="sealhint">Press &amp; hold</span>
         </div>
 
-        <div class="exchange" id="exchange" aria-live="polite">
+        <div class="exchange" id="exchange">
           <div class="xrow"><span class="xlbl">Heard</span>
             <span class="xval spoken-q" id="xheard"></span></div>
-          <div class="xrow" id="rowseen" hidden><span class="xlbl">Seen</span>
+          <div class="xrow" id="rowseen" hidden aria-live="polite"><span class="xlbl">Seen</span>
             <span class="xval seen" id="xseen"></span></div>
           <div class="xthink" id="xthink" hidden><svg class="asterism thinking"
             width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"
@@ -311,7 +303,7 @@
                      M6 10.5 L6 17.5 M2.97 15.75 L9.03 12.25 M9.03 15.75 L2.97 12.25
                      M18 10.5 L18 17.5 M14.97 15.75 L21.03 12.25 M21.03 15.75 L14.97 12.25"/>
           </svg></div>
-          <div class="xrow" id="rowout" hidden><span class="xlbl" id="xoutlbl">Spoken</span>
+          <div class="xrow" id="rowout" hidden aria-live="polite"><span class="xlbl" id="xoutlbl">Spoken</span>
             <span class="xval" id="xout"></span></div>
         </div>
       </div>
@@ -319,15 +311,15 @@
       <div class="strip-wrap">
         <canvas id="wavestrip" aria-hidden="true"></canvas>
         <div class="strip-caps">
-          <span class="figcap" id="stripcap">Fig. II — a question, as the instrument records it</span>
+          <span class="figcap" id="stripcap">Fig. II — the question, as recorded</span>
           <span class="figcap" id="measured"></span>
         </div>
       </div>
     </div>
 
     <p class="footnote demo-foot"><span class="mark">†</span> Measured on an
-      Apple-silicon MacBook: four-tenths of a second for verbatim dictation, about
-      six for a spoken answer, five per agent step. Your pace may differ.</p>
+      Apple-silicon MacBook: 0.4s raw dictation, about 6s for a spoken answer,
+      about 5s per agent step.</p>
   </div>
 </section>
 
@@ -337,32 +329,30 @@
 <section class="chapter" id="memory" style="padding-top:0">
   <div class="sheet">
     <header class="chapterhead">
-      <span class="sc numeral">§ III</span>
-      <h2>The Memory</h2>
+      <h2>Memory</h2>
     </header>
     <div class="memory-grid">
       <div class="passage">
-        <p class="dropcap">Of you, it keeps a ledger. At idle hours it reads the
-          transcripts your other assistants leave behind — the ones quietly burned
-          after thirty days if nobody saves them — and distills what matters:
-          your projects, your preferences, the way you like things done.</p>
-        <p>The whole of it lives at <span class="path">~/.glance</span>, in plain
-          Markdown. Open it. Read every line it believes. Strike the ones you
-          dislike. Nothing of it — not a sentence — leaves this machine.</p>
+        <p class="dropcap">Glance keeps a private profile of you, built at idle
+          hours from the transcripts your other AI tools leave behind — the ones
+          deleted after thirty days if nobody saves them. It learns your projects,
+          your preferences, the way you like things done.</p>
+        <p>All of it is plain Markdown in <span class="path">~/.glance</span>.
+          Open it. Read every line. Delete what you dislike. None of it leaves
+          this machine.</p>
       </div>
       <figure class="card specimen">
         <div class="spec-head">
           <span class="figcap">profile.md</span>
-          <span class="figcap">a specimen</span>
+          <span class="figcap">example</span>
         </div>
-        <div class="typed"><span class="h"># what it knows</span><br>
-          - ships fast, launches often —<br>&nbsp;&nbsp;burnban, sonitura, vote.direct<br>
-          - plain language; no consultant varnish<br>
-          - reviews end-to-end; findings re-verified<br>
-          - open loop: the survey-builder refactor<br><br>
-          <span class="dim">distilled from 235 conversations<br>
-          edit me anytime — I am only a file</span></div>
-        <figcaption>Fig. III — what it knows, in plain writing</figcaption>
+        <div class="typed"><span class="h"># what it knows</span>
+          <span class="li">- prefers short words</span>
+          <span class="li">- three projects in flight — burnban, sonitura, vote.direct</span>
+          <span class="li">- reviews end-to-end; findings re-verified</span>
+          <span class="li">- open loop: the survey-builder refactor</span>
+          <br><span class="dim">made from 235 conversations<br>
+          edit or delete anytime</span></div>
       </figure>
     </div>
   </div>
@@ -371,42 +361,39 @@
 <div class="divider"><canvas class="fleuron" aria-hidden="true"></canvas></div>
 
 <!-- ==================== IV. particulars ==================== -->
-<section class="chapter" id="particulars" style="padding-top:0">
+<section class="chapter" id="details" style="padding-top:0">
   <div class="sheet">
     <header class="chapterhead">
-      <span class="sc numeral">§ IV</span>
-      <h2>Particulars</h2>
+      <h2>Details</h2>
     </header>
     <div class="card tariff">
       <ul class="leaders">
-        <li><span class="term">Summons</span><span class="dots"></span>
-            <span class="worth">fn + Control, held — ⌃ ⌥ serves equally <sup class="mark">‡</sup></span></li>
+        <li><span class="term">Hotkey</span><span class="dots"></span>
+            <span class="worth">fn + Control, held — ⌃ ⌥ works too <sup class="mark">‡</sup></span></li>
         <li><span class="term">Dictation</span><span class="dots"></span>
-            <span class="worth">add ⌘ to the hold; rewritten for the app you are in</span></li>
-        <li><span class="term">Verbatim</span><span class="dots"></span>
-            <span class="worth">right ⌘ alone — typed in four-tenths of a second</span></li>
-        <li><span class="term">Hearing</span><span class="dots"></span>
-            <span class="worth">Whisper, resident on this machine; no audio leaves</span></li>
+            <span class="worth">add ⌘ — rewritten for the app you're in</span></li>
+        <li><span class="term">Raw dictation</span><span class="dots"></span>
+            <span class="worth">right ⌘ alone — typed in 0.4 seconds</span></li>
+        <li><span class="term">Speech-to-text</span><span class="dots"></span>
+            <span class="worth">Whisper, runs on this machine — audio never leaves</span></li>
         <li><span class="term">Voice</span><span class="dots"></span>
-            <span class="worth">the Macintosh’s own</span></li>
-        <li><span class="term">Sight</span><span class="dots"></span>
-            <span class="worth">one screenshot, at the moment of asking — never before, never after</span></li>
-        <li><span class="term">Mind</span><span class="dots"></span>
-            <span class="worth">the ChatGPT plan you keep, via the official codex CLI <sup class="mark">†</sup></span></li>
+            <span class="worth">the Mac’s built-in</span></li>
+        <li><span class="term">Screenshots</span><span class="dots"></span>
+            <span class="worth">one, at the moment you ask — never before, never after</span></li>
+        <li><span class="term">Model</span><span class="dots"></span>
+            <span class="worth">your ChatGPT plan, via the official Codex CLI <sup class="mark">§</sup></span></li>
         <li><span class="term">Memory</span><span class="dots"></span>
-            <span class="worth">your transcripts, distilled; kept in <span class="path">~/.glance</span> — editable, burnable</span></li>
-        <li><span class="term">Manners</span><span class="dots"></span>
-            <span class="worth">will not press Send unbidden; Esc halts everything</span></li>
-        <li><span class="term">Terms</span><span class="dots"></span>
-            <span class="worth">MIT — open source, gratis, no account</span></li>
+            <span class="worth">built from your own transcripts; in <span class="path">~/.glance</span> — edit or delete</span></li>
+        <li><span class="term">Safety</span><span class="dots"></span>
+            <span class="worth">never presses Send on its own; Esc stops everything</span></li>
+        <li><span class="term">License</span><span class="dots"></span>
+            <span class="worth">MIT — free, open source, no account</span></li>
       </ul>
       <div class="tariff-foot">
-        <p class="footnote"><span class="mark">†</span> A Claude plan serves as well,
-          experimentally. The official CLIs either way — your login, your machine,
-          never your tokens.</p>
-        <p class="footnote"><span class="mark">‡</span> The Macintosh will ask for
-          Microphone, Screen&nbsp;Recording, Accessibility and Input&nbsp;Monitoring —
-          once each, politely.</p>
+        <p class="footnote"><span class="mark">‡</span> macOS asks for Microphone,
+          Screen&nbsp;Recording, Accessibility, and Input&nbsp;Monitoring — once each.</p>
+        <p class="footnote"><span class="mark">§</span> A Claude plan works too,
+          experimentally — official CLIs either way, under your own login.</p>
       </div>
     </div>
   </div>
@@ -415,37 +402,39 @@
 <div class="divider"><canvas class="fleuron" aria-hidden="true"></canvas></div>
 
 <!-- ==================== V. taking delivery ==================== -->
-<section class="chapter" id="delivery" style="padding-top:0">
+<section class="chapter" id="download" style="padding-top:0">
   <div class="sheet">
     <header class="chapterhead">
-      <span class="sc numeral">§ V</span>
-      <h2>Taking Delivery</h2>
-      <p class="chapterlede">By either of two doors.</p>
+      <h2>Download</h2>
     </header>
-    <div class="doors">
-      <div class="card door">
-        <span class="sc lbl-faint">The terminal edition</span>
-        <h3>One spoken line.</h3>
-        <p>Said to your shell, it installs to <span class="path">~/.glance/app</span>
-           and answers to <span class="path">glance</span> thereafter.
-           <span class="path">glance setup</span> is two guided minutes.</p>
-        <div class="well cmdwell">
-          <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash</code>
-          <button id="transcribe" aria-label="Copy the install command">Transcribe</button>
+    <div class="card delivery-sheet">
+      <div class="doorrow">
+        <span class="sc lbl-faint doorterm">Terminal</span>
+        <div>
+          <h3>One command.</h3>
+          <p>Installs to <span class="path">~/.glance/app</span> and gives you a
+             <span class="path">glance</span> command.
+             <span class="path">glance setup</span> takes two guided minutes.</p>
+          <div class="well cmdwell">
+            <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash</code>
+            <button class="quiet-link" id="transcribe" aria-label="Copy the install command"
+                    aria-live="polite">Copy</button>
+          </div>
+          <p class="fine">Re-run to update.</p>
         </div>
-        <p class="fine">Python and its dependencies kept to its own quarters; re-run to update.</p>
       </div>
-      <div class="card door">
-        <span class="sc lbl-faint">Glance.app</span>
-        <h3>No terminal in sight.</h3>
-        <p>The same attendant as a menu-bar application — signed and notarized
-           for Apple silicon, macOS 13 or later. Drag to Applications; it asks
-           its permissions politely.</p>
-        <a class="btn btn-ox" href="https://github.com/SYFT8/glance/releases/latest">Take Delivery</a>
-        <p class="fine">On an Intel Mac, take the terminal door.</p>
+      <div class="doorrow">
+        <span class="sc lbl-faint doorterm">Glance.app</span>
+        <div>
+          <h3>The menu-bar app.</h3>
+          <p>Signed and notarized for Apple silicon, macOS 13 or later.
+             Drag to Applications; macOS asks its permissions on first use.</p>
+          <a class="btn btn-ox" href="https://github.com/SYFT8/glance/releases/latest">Download</a>
+          <p class="fine">Intel Mac? Use the terminal install.</p>
+        </div>
       </div>
     </div>
-    <p class="sc delivery-line">Gratis&nbsp;&nbsp;·&nbsp;&nbsp;MIT&nbsp;&nbsp;·&nbsp;&nbsp;no account&nbsp;&nbsp;·&nbsp;&nbsp;no telemetry&nbsp;&nbsp;·&nbsp;&nbsp;no photography</p>
+    <p class="sc delivery-line">Free&nbsp;&nbsp;·&nbsp;&nbsp;MIT&nbsp;&nbsp;·&nbsp;&nbsp;no&nbsp;account&nbsp;&nbsp;·&nbsp;&nbsp;no&nbsp;telemetry</p>
   </div>
 </section>
 
@@ -459,15 +448,12 @@
                M6 10.5 L6 17.5 M2.97 15.75 L9.03 12.25 M9.03 15.75 L2.97 12.25
                M18 10.5 L18 17.5 M14.97 15.75 L21.03 12.25 M21.03 15.75 L14.97 12.25"/>
     </svg>
-    <p class="body">Set in Caslon &amp; Courier upon ivory laid paper. The ornaments
-      on this sheet were engraved by algorithm at the moment of your arrival —
-      no two impressions alike. This one is <span id="impression">Nº&nbsp;—</span>.</p>
-    <p class="sc imprint">Composed MMXXVI · a <a href="https://syft8.com" style="text-decoration:none">Syft8</a> work · for the Macintosh</p>
     <div class="links">
       <a class="quiet-link" href="https://github.com/SYFT8/glance">GitHub</a>
       <a class="quiet-link" href="https://github.com/SYFT8/glance/blob/main/LICENSE">MIT License</a>
       <a class="quiet-link" href="https://github.com/SYFT8/glance/blob/main/BLUEPRINT.md">Blueprint</a>
     </div>
+    <p class="sc imprint"><a href="https://syft8.com" style="text-decoration:none">Syft8</a> · MMXXVI</p>
   </div>
 </footer>
 
@@ -477,7 +463,7 @@
 <script>
 (() => {
   "use strict";
-  const { Rosette, fleuron, WaveStrip, Speech, typewrite, SEED, IMPRESSION, REDUCED } = window.Engrave;
+  const { Rosette, fleuron, WaveStrip, Speech, typewrite, SEED, REDUCED } = window.Engrave;
   const $ = (s) => document.querySelector(s);
 
   /* lozenges into the fleuron rules */
@@ -485,25 +471,24 @@
     const d = document.createElement("span"); d.className = "lozenge"; r.appendChild(d);
   });
 
-  /* the impression number */
-  $("#impression").textContent = "Nº " + IMPRESSION.toLocaleString("en-US");
-
   /* microprint horizon */
   const mp = $("#microprint");
-  mp.textContent = "IT WAS ALREADY LOOKING · IT LISTENS ONLY WHILE HELD · NOTHING LEAVES UNBIDDEN · GLANCE · ".repeat(60);
+  mp.textContent = "ONE SCREENSHOT, AT THE MOMENT OF ASKING · IT LISTENS ONLY WHILE HELD · GLANCE · ".repeat(70);
 
-  /* the hero plate */
-  const plate = new Rosette($("#plate"), { mode: "sun", seed: SEED });
+  /* the hero plate — set a little toward the outer margin, as vignettes are */
+  const plate = new Rosette($("#plate"), { mode: "sun", seed: SEED,
+    offsetX: matchMedia("(min-width: 760px)").matches ? 0.585 : 0.5 });
 
   /* hold ⌃ + ⌥ anywhere on this page: the engine listens (as in life) */
-  const cap = $("#platecap");
   let kCtrl = false, kAlt = false, wasListening = false;
   const setPlate = (on) => {
     if (on === wasListening) return; wasListening = on;
     plate.listen(on);
-    cap.textContent = on ? "Fig. I — the engine, listening" : "Fig. I — the engine, at rest";
   };
   addEventListener("keydown", (e) => {
+    if (e.getModifierState && e.getModifierState("AltGraph")) {   /* intl layouts */
+      kCtrl = kAlt = false; setPlate(false); return;
+    }
     if (e.key === "Control") kCtrl = true;
     if (e.key === "Alt") kAlt = true;
     if (kCtrl && kAlt) setPlate(true);
@@ -531,34 +516,47 @@
       seen: "Terminal — a Python traceback, mid-deploy.",
       lbl: "Spoken", typedOut: false,
       out: "The session is read before login finishes. Guard it with .get at auth.py, line 141 — shall I make the edit?",
-      note: "☞ it pointed — line 141, exactly",
-      measure: "six seconds, spoken †" },
+      note: "☞ it pointed at line 141",
+      measure: "≈ 6s, spoken †" },
     { heard: "Reply that Thursday’s no good — offer Friday morning. Keep it warm.",
       seen: "Mail — a thread awaiting your answer.",
       lbl: "Typed", typedOut: true,
       out: "Thursday is tight on my end — could we do Friday morning instead? Happy to work around your day.",
-      note: "typed where the cursor stood — yours to send, or not",
-      measure: "a breath over four seconds †" },
+      note: "typed at your cursor — you press send",
+      measure: "≈ 4s, typed †" },
     { heard: "Agent, close every tab except the docs.",
       seen: "A browser. Seven tabs, one worth keeping.",
       lbl: "Done", typedOut: false,
-      out: "Six clicks, one survivor — half a minute, and nothing irreversible touched.",
-      note: "Send, Submit & Delete remain yours alone — Esc halts it",
-      measure: "thirty-one seconds, agent †" },
+      out: "Six tabs closed; the docs kept. Nothing irreversible touched.",
+      note: "it never presses Send on its own — Esc stops it",
+      measure: "≈ 31s, agent †" },
   ];
 
   let scene = 0, state = "idle", holdT0 = 0, raf = null, speech = null;
   let heardWords = [], heardShown = 0, autoTimer = null, interacted = false;
 
+  const exchangeEl = $("#exchange");
+
   function resetLedger() {
+    exchangeEl.classList.remove("ghost");
     heardEl.textContent = ""; seenEl.textContent = ""; outEl.textContent = "";
     rowSeen.hidden = true; rowOut.hidden = true; think.hidden = true;
     measured.textContent = "";
     outEl.className = "xval";
     const oldNote = rowOut.querySelector(".aside-note"); if (oldNote) oldNote.remove();
     strip.clear();
-    stripCap.textContent = "Fig. II — a question, as the instrument records it";
+    stripCap.textContent = "";
   }
+
+  /* at rest the ledger shows the last sitting, in faded ink */
+  (function ghost() {
+    const g = SCENES[2];
+    exchangeEl.classList.add("ghost");
+    heardEl.textContent = g.heard;
+    rowSeen.hidden = false; seenEl.textContent = g.seen;
+    rowOut.hidden = false; outLbl.textContent = g.lbl; outEl.textContent = g.out;
+    measured.textContent = "earlier";
+  })();
 
   function beginHold(auto = false) {
     if (state !== "idle") return;
@@ -569,14 +567,14 @@
     speech = new Speech();
     const sc = SCENES[scene];
     heardWords = sc.heard.split(" "); heardShown = 0;
-    hint.textContent = auto ? "— demonstrating itself —" : "let go when you’ve said your piece";
+    hint.textContent = auto ? "watch —" : "let go when you’ve finished";
     let last = performance.now(), nextWord = 380;
     const step = (now) => {
       if (state !== "holding") return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const held = now - holdT0;
       strip.tick(speech.tick(dt), dt);
-      stripCap.textContent = "Fig. II — " + (held / 1000).toFixed(1) + " seconds of asking";
+      stripCap.textContent = (held / 1000).toFixed(1) + "s";
       if (held > nextWord && heardShown < heardWords.length) {
         heardShown++;
         heardEl.textContent = heardWords.slice(0, heardShown).join(" ");
@@ -595,14 +593,14 @@
     const heldFor = performance.now() - holdT0;
     if (heldFor < 650) {                       /* barely a tap */
       state = "idle";
-      hint.textContent = "hold it as you would a thought — a moment longer";
+      hint.textContent = "hold a moment longer";
       return;
     }
     state = "playing";
     const sc = SCENES[scene];
     heardEl.textContent = sc.heard;
     strip.end();
-    stripCap.textContent = "Fig. II — " + (heldFor / 1000).toFixed(1) + " seconds of asking";
+    stripCap.textContent = (heldFor / 1000).toFixed(1) + "s";
     hint.textContent = "";
     await pause(420);
     rowSeen.hidden = false; seenEl.textContent = sc.seen;
@@ -624,13 +622,17 @@
     measured.textContent = sc.measure;
     scene = (scene + 1) % SCENES.length;
     state = "idle";
-    hint.textContent = "again — it has more manners than one";
+    hint.textContent = "again";
   }
 
   const pause = (ms) => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 80) : ms));
 
-  seal.addEventListener("pointerdown", (e) => { e.preventDefault(); interacted = true; beginHold(); });
+  seal.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault(); interacted = true; beginHold();
+  });
   addEventListener("pointerup", () => { if (state === "holding" && !autoplaying) endHold(); });
+  addEventListener("pointercancel", () => { if (state === "holding" && !autoplaying) endHold(); });
   seal.addEventListener("keydown", (e) => {
     if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); interacted = true; beginHold(); }
   });
@@ -640,26 +642,34 @@
 
   /* if unattended, it demonstrates itself — once */
   let autoplaying = false;
-  const io = new IntersectionObserver((es) => {
-    if (!es.some(e => e.isIntersecting)) return;
-    io.disconnect();
-    autoTimer = setTimeout(async () => {
-      if (interacted || state !== "idle") return;
-      autoplaying = true;
-      beginHold(true);
-      await pause(3300);
-      if (state === "holding") await endHold();
-      autoplaying = false;
-      if (!interacted) hint.textContent = "your turn — press & hold";
-    }, 3800);
-  }, { threshold: 0.55 });
-  io.observe($("#demonstration"));
+  if (!REDUCED) {
+    const io = new IntersectionObserver((es) => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      autoTimer = setTimeout(async () => {
+        if (interacted || state !== "idle") return;
+        autoplaying = true;
+        beginHold(true);
+        await new Promise(r => setTimeout(r, 3300));   /* a real hold, even here */
+        if (state === "holding") await endHold();
+        autoplaying = false;
+        if (!interacted) hint.textContent = "your turn — press & hold";
+      }, 3800);
+    }, { threshold: 0.55 });
+    io.observe($("#demo"));
+  }
 
   /* ============ transcription (the copy button) ============ */
+  let transcribeTimer = null;
   $("#transcribe").addEventListener("click", async (e) => {
-    try { await navigator.clipboard.writeText($("#curl").textContent); } catch (_) {}
-    e.target.textContent = "Transcribed.";
-    setTimeout(() => { e.target.textContent = "Transcribe"; }, 2400);
+    clearTimeout(transcribeTimer);
+    try {
+      await navigator.clipboard.writeText($("#curl").textContent);
+      e.target.textContent = "Transcribed.";
+    } catch (_) {
+      e.target.textContent = "Copy failed";
+    }
+    transcribeTimer = setTimeout(() => { e.target.textContent = "Transcribe"; }, 2400);
   });
 })();
 </script>

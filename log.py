@@ -15,7 +15,8 @@ MAX_BYTES = 2_000_000
 
 class _Tee:
     def __init__(self, stream, logfile):
-        self._stream = stream
+        # windowed (.app) builds can have no real stdout/stderr at all
+        self._stream = stream if stream is not None else open(os.devnull, "w")
         self._log = logfile
 
     def write(self, data):

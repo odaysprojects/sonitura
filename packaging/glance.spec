@@ -11,7 +11,7 @@ with open(os.path.join(ROOT, "VERSION")) as f:
 
 datas = [(os.path.join(ROOT, "VERSION"), ".")]
 binaries = []
-hiddenimports = ["rumps"]
+hiddenimports = ["AppKit", "Foundation", "objc"]
 # ctranslate2 ships dylibs and faster-whisper ships asset files that PyInstaller's
 # static analysis misses; collect everything from both.
 for pkg in ("ctranslate2", "faster_whisper"):

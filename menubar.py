@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Glance as a macOS menu-bar app — the entry point of the packaged Glance.app.
 
-First launch runs a sequential permission wizard: one System Settings pane at a
-time with live polling, then a self-relaunch to activate the grants (macOS only
-applies Input Monitoring / Screen Recording after a restart — and usually kills
-the app the moment you flip a toggle, so the wizard is state-derived and simply
-resumes at the next missing permission when you reopen it).
+Built directly on AppKit (no rumps — it fails to materialize status items on
+macOS 26). Hard-won design rules encoded here:
 
-Once permissions are in place the voice core starts immediately: answers are
-spoken and typed, console output lands in ~/.glance/glance.log. The tkinter
-pointer overlay can't share a process with the AppKit run loop, so it's off here.
+- No NSAlert/runModal anywhere: on macOS 26 a background (LSUIElement) app's
+  modal alerts can fail to present and return immediately. All user guidance
+  goes through notification banners + the voice itself, and the wizard is
+  driven purely by polling permission state.
+- No TCC request calls on the main thread: IOHIDRequestAccess and friends can
+  block on tccd, freezing the run loop (the "app runs but does nothing" bug).
+- On a notch Mac with a crowded menu bar, macOS can allocate the status icon
+  ZERO pixels: the app must remain fully usable with an invisible icon, and we
+  detect that case and tell the user instead of leaving them staring.
+- macOS applies Input Monitoring / Screen Recording only after a relaunch and
+  usually kills the app when a toggle flips; the wizard resumes at the next
+  missing permission on reopen.
 """
 import os
 
@@ -25,6 +31,8 @@ os.environ["PATH"] = ":".join(
 import subprocess
 import sys
 import threading
+
+BUNDLE_ID = "dev.burnban.glance"
 
 
 def _memory_line():
@@ -43,7 +51,6 @@ def _memory_line():
 
 def _bundle_path():
     if getattr(sys, "frozen", False):
-        # …/Glance.app/Contents/MacOS/Glance → …/Glance.app
         return os.path.abspath(os.path.join(sys.executable, "..", "..", ".."))
     return None
 
@@ -56,19 +63,34 @@ def _self_command(*args):
     return " ".join("'%s'" % p for p in exe + list(args))
 
 
-def _relaunch():
-    app = _bundle_path()
-    if app:
-        subprocess.Popen(["/bin/sh", "-c", "sleep 0.8; open -n '%s'" % app])
-    else:
-        subprocess.Popen(["/bin/sh", "-c",
-                          "sleep 0.8; %s" % _self_command()])
-    import rumps
-    rumps.quit_application()
+def _esc(text):
+    return text.replace("\\", "").replace('"', "'")
+
+
+def notify(text, title="Glance"):
+    subprocess.Popen(["osascript", "-e",
+                      'display notification "%s" with title "%s"'
+                      % (_esc(text), _esc(title))])
+
+
+def dialog(text, title="Glance"):
+    """Non-blocking floating dialog via osascript (renders reliably where
+    NSAlert from a background app does not)."""
+    subprocess.Popen(["osascript", "-e",
+                      'display dialog "%s" with title "%s" buttons {"OK"} '
+                      'default button "OK" with icon note giving up after 120'
+                      % (_esc(text), _esc(title))])
+
+
+def speak(text):
+    subprocess.Popen(["say", text])
 
 
 def run_menubar():
-    import rumps
+    import objc
+    from AppKit import (NSApplication, NSApplicationActivationPolicyAccessory,
+                        NSMenu, NSMenuItem, NSStatusBar, NSWorkspace)
+    from Foundation import NSObject, NSTimer
 
     import config
     import log
@@ -76,147 +98,245 @@ def run_menubar():
 
     log.setup()
 
-    # (name, label, is-granted, nudge-the-system, settings pane)
+    nsapp = NSApplication.sharedApplication()
+    nsapp.setActivationPolicy_(NSApplicationActivationPolicyAccessory)
+
+    # single instance: the respawn/duplicate class of bugs ends here
+    if getattr(sys, "frozen", False):
+        mine = [a for a in NSWorkspace.sharedWorkspace().runningApplications()
+                if a.bundleIdentifier() == BUNDLE_ID
+                and a.processIdentifier() != os.getpid()]
+        if mine:
+            print("another Glance instance is running — exiting this one")
+            return
+
     STEPS = [
-        ("input_monitoring", "Input Monitoring — the talk hotkey",
+        ("input_monitoring", "Input Monitoring", "the talk hotkey",
          perms.input_monitoring_ok, perms.input_monitoring_request),
-        ("accessibility", "Accessibility — typing & screen control",
-         perms.accessibility_ok, lambda: perms.open_settings("accessibility")),
-        ("screen_recording", "Screen Recording — seeing your screen",
+        ("accessibility", "Accessibility", "typing and screen control",
+         perms.accessibility_ok, lambda: None),
+        ("screen_recording", "Screen Recording", "seeing your screen",
          perms.screen_ok, perms.screen_request),
     ]
 
-    class GlanceApp(rumps.App):
-        def __init__(self):
-            # quit_button=None: both menu layouts add their own Quit item
-            super().__init__("👁", quit_button=None)
+    def relaunch():
+        app = _bundle_path()
+        cmd = "open -n '%s'" % app if app else _self_command()
+        subprocess.Popen(["/bin/sh", "-c", "sleep 1.2; %s" % cmd])
+        nsapp.terminate_(None)
+
+    class Delegate(NSObject):
+        def applicationDidFinishLaunching_(self, _note):
             self.core = None
-            self.step_items = {}
             self.current = None
             self.mic_poked = False
-            if all(ok() for _n, _l, ok, _req in STEPS):
-                self._go_live()
-            else:
-                self._start_wizard()
+            self.step_items = {}
+            self.actions = {}
+            self.announced_hidden = False
+            self.bar = NSStatusBar.systemStatusBar()
+            self.item = self.bar.statusItemWithLength_(-1.0)
+            self.item.setVisible_(True)
+            self.item.button().setTitle_("👁")
+            self._menu([("Starting…", None)])
+            print("menu bar item created; booting…")
+            NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
+                0.3, self, "boot:", None, False)
+
+        # ---- plumbing ----
+        @objc.python_method
+        def _menu(self, entries):
+            menu = NSMenu.alloc().init()
+            menu.setAutoenablesItems_(False)
+            self.actions = {}
+            for entry in entries:
+                if entry is None:
+                    menu.addItem_(NSMenuItem.separatorItem())
+                    continue
+                title, cb = entry[0], entry[1]
+                step_name = entry[2] if len(entry) > 2 else None
+                mi = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
+                    title, "dispatch:" if cb else None, "")
+                if cb:
+                    mi.setTarget_(self)
+                    key = "a%d" % len(self.actions)
+                    mi.setRepresentedObject_(key)
+                    self.actions[key] = cb
+                else:
+                    mi.setEnabled_(False)
+                if step_name:
+                    self.step_items[step_name] = mi
+                menu.addItem_(mi)
+            self.item.setMenu_(menu)
+            self.menu = menu
+
+        def dispatch_(self, sender):
+            cb = self.actions.get(sender.representedObject())
+            if cb:
+                try:
+                    cb()
+                except Exception:
+                    import traceback
+                    traceback.print_exc()
+
+        def boot_(self, _timer):
+            try:
+                print("boot: permissions — " + ", ".join(
+                    "%s=%s" % (n, "ok" if ok() else "MISSING")
+                    for n, _t, _w, ok, _r in STEPS))
+                if all(ok() for _n, _t, _w, ok, _r in STEPS):
+                    self.go_live()
+                else:
+                    self.start_wizard()
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                dialog("Glance hit an unexpected error. "
+                       "Details: ~/.glance/glance.log")
 
         # ---- normal operation ----
-        def _go_live(self):
-            self.title = "👁"
-            hint = rumps.MenuItem(
-                "Hold ⌃ Control + ⌥ Option and talk · right-⌘ to dictate")
-            hint.set_callback(None)
-            self.mem_item = rumps.MenuItem(_memory_line(),
-                                           callback=self.memory_setup)
-            self.menu.clear()
-            self.menu = [hint, None, self.mem_item, None,
-                         rumps.MenuItem("Open Log", callback=self.open_log),
-                         rumps.MenuItem("About Glance %s" % config.APP_VERSION,
-                                        callback=self.about),
-                         rumps.MenuItem("Quit Glance",
-                                        callback=lambda _i: rumps.quit_application())]
-            rumps.Timer(self._refresh_mem, 120).start()
+        @objc.python_method
+        def go_live(self):
+            print("go_live: starting voice core")
+            self.item.button().setTitle_("👁")
+            self._menu([
+                ("Hold ⌃ Control + ⌥ Option and talk · right-⌘ to dictate", None),
+                None,
+                (_memory_line(), self.open_memory_setup),
+                None,
+                ("Open Log", self.open_log),
+                ("About Glance %s" % config.APP_VERSION, self.open_about),
+                None,
+                ("Quit Glance", lambda: nsapp.terminate_(None)),
+            ])
+            NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
+                120.0, self, "refreshMemory:", None, True)
+            NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
+                2.0, self, "checkCrowding:", None, False)
             threading.Thread(target=self._start_core, daemon=True).start()
 
+        @objc.python_method
         def _start_core(self):
             from main import App
             self.core = App()
             self.core.start()
+            speak("Glance is ready. Hold control option and talk.")
+            notify("Ready — hold ⌃ Control + ⌥ Option and talk.")
 
-        def _refresh_mem(self, _t):
-            self.mem_item.title = _memory_line()
+        def refreshMemory_(self, _timer):
+            self.menu.itemAtIndex_(2).setTitle_(_memory_line())
 
-        # ---- first-run permission wizard ----
-        def _start_wizard(self):
-            self.title = "👁 ⚠"
-            head = rumps.MenuItem("Finish setup — grant the permissions below")
-            head.set_callback(None)
-            self.menu.clear()
-            items = [head, None]
-            for name, label, ok, _req in STEPS:
-                item = rumps.MenuItem("", callback=self._make_opener(name))
-                self.step_items[name] = item
-                items.append(item)
-            items += [None,
-                      rumps.MenuItem("Open Log", callback=self.open_log),
-                      rumps.MenuItem("Quit Glance",
-                                     callback=lambda _i: rumps.quit_application())]
-            self.menu = items
-            self._paint_steps()
-            rumps.Timer(self._tick, 2).start()
-            # mic first: its consent dialog is native and needs no settings trip
+        def checkCrowding_(self, _timer):
+            """A full menu bar (notch Macs especially) gets new items ZERO
+            pixels — the app runs but the eye is invisible. Say so, once."""
+            if self.announced_hidden:
+                return
+            try:
+                win = self.item.button().window()
+                hidden = (win is None) or win.frame().size.width < 4
+            except Exception:
+                hidden = False
+            if hidden:
+                self.announced_hidden = True
+                print("status icon got zero width — menu bar is full")
+                dialog("Glance is running, but your menu bar is too full to "
+                       "show the eye icon (the notch plus existing icons).\n\n"
+                       "Everything still works: hold ⌃ Control + ⌥ Option and "
+                       "talk.\n\nTo see the icon, ⌘-drag some other icons off "
+                       "the menu bar, or remove Control Center modules in "
+                       "System Settings → Control Center.",
+                       title="Glance is running (icon hidden)")
+
+        # ---- first-run wizard: poll-driven, no modals, main thread clean ----
+        @objc.python_method
+        def start_wizard(self):
+            print("wizard: starting")
+            self.item.button().setTitle_("👁⚠")
+            entries = [("Finish setup — grant the permissions below", None), None]
+            for name, title, _why, _ok, _req in STEPS:
+                entries.append(("⚪  " + title, (lambda n=name: perms.open_settings(n)),
+                                name))
+            entries += [None, ("Open Log", self.open_log),
+                        ("Quit Glance", lambda: nsapp.terminate_(None))]
+            self._menu(entries)
             if not self.mic_poked:
                 self.mic_poked = True
-                threading.Thread(target=perms.microphone_poke,
-                                 daemon=True).start()
-            rumps.alert(
-                title="Let's finish setting up Glance",
-                message="Glance needs a few macOS permissions to see your "
-                        "screen, hear you, and type for you.\n\nI'll open the "
-                        "right System Settings pane for each one — just flip "
-                        "the Glance toggle ON.\n\nmacOS may quit the app when "
-                        "you flip a switch; that's normal. Reopen Glance and "
-                        "it continues where you left off.",
-                ok="Start")
-            self._advance()
+                threading.Thread(target=perms.microphone_poke, daemon=True).start()
+            dialog("Glance needs a few macOS permissions to see your screen, "
+                   "hear you, and type for you.\n\nI'll open the right System "
+                   "Settings pane for each one — flip the Glance toggle ON.\n\n"
+                   "macOS may quit Glance when you flip a switch; that's "
+                   "normal. Reopen Glance and setup continues where you left "
+                   "off.", title="Let's finish setting up Glance")
+            speak("Let's finish setting up Glance. I'll open System Settings "
+                  "for each permission. Turn each Glance toggle on.")
+            self.advance()
+            NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
+                2.0, self, "tick:", None, True)
 
-        def _make_opener(self, name):
-            def cb(_item):
-                import perms as p
-                p.open_settings(name)
-            return cb
-
-        def _paint_steps(self):
-            for name, label, ok, _req in STEPS:
+        @objc.python_method
+        def paint_steps(self):
+            for name, title, _why, ok, _req in STEPS:
+                mi = self.step_items.get(name)
+                if mi is None:
+                    continue
                 mark = "✅" if ok() else ("👉" if name == self.current else "⚪")
-                self.step_items[name].title = "%s  %s" % (mark, label)
+                mi.setTitle_("%s  %s" % (mark, title))
 
-        def _advance(self):
-            import perms as p
-            for name, label, ok, req in STEPS:
+        @objc.python_method
+        def advance(self):
+            for name, title, why, ok, req in STEPS:
                 if not ok():
                     if self.current != name:
                         self.current = name
-                        try:
-                            req()          # system prompt / registers in pane
-                        except Exception:
-                            pass
-                        p.open_settings(name)
-                    self._paint_steps()
+                        print("wizard: waiting on %s" % name)
+                        # TCC requests can block on tccd — never on main thread
+                        threading.Thread(target=req, daemon=True).start()
+                        threading.Thread(
+                            target=lambda n=name: perms.open_settings(n),
+                            daemon=True).start()
+                        notify("Turn ON '%s' for Glance — %s." % (title, why))
+                        speak("Please turn on %s for Glance." % title)
+                    self.paint_steps()
                     return
             self.current = None
-            self._paint_steps()
-            self._finish()
+            self.paint_steps()
+            print("wizard: all permissions granted — relaunching")
+            notify("Permissions complete — restarting Glance…")
+            speak("All set. Restarting Glance.")
+            NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
+                1.5, self, "doRelaunch:", None, False)
 
-        def _tick(self, _timer):
+        def tick_(self, _timer):
             if self.current is None:
                 return
-            _n, _l, ok, _r = next(s for s in STEPS if s[0] == self.current)
-            if ok():
-                self._advance()
+            step = next(s for s in STEPS if s[0] == self.current)
+            if step[3]():
+                print("wizard: %s granted" % self.current)
+                self.advance()
 
-        def _finish(self):
-            rumps.alert(
-                title="Permissions complete",
-                message="One restart and Glance is live: hold ⌃ Control + "
-                        "⌥ Option and talk to your screen.",
-                ok="Restart Glance")
-            _relaunch()
+        def doRelaunch_(self, _timer):
+            relaunch()
 
-        # ---- shared menu actions ----
-        def memory_setup(self, _item):
+        # ---- menu actions ----
+        @objc.python_method
+        def open_memory_setup(self):
             script = 'tell application "Terminal" to do script "%s"' % (
                 _self_command("--memory-setup").replace('"', '\\"'))
             subprocess.Popen(["osascript", "-e", script])
             subprocess.Popen(["osascript", "-e",
                               'tell application "Terminal" to activate'])
 
-        def open_log(self, _item):
+        @objc.python_method
+        def open_log(self):
             subprocess.Popen(["open", os.path.join(config.STATE_DIR, "glance.log")])
 
-        def about(self, _item):
+        @objc.python_method
+        def open_about(self):
             subprocess.Popen(["open", "https://github.com/burnban/glance"])
 
-    GlanceApp().run()
+    delegate = Delegate.alloc().init()
+    nsapp.setDelegate_(delegate)
+    nsapp.run()
 
 
 def main():
