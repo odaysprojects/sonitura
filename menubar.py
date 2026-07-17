@@ -9,10 +9,16 @@ menu bar needs, so it's disabled in this mode.
 import os
 
 os.environ.setdefault("GLANCE_POINTER", "0")
+# Finder launches apps with a bare PATH (/usr/bin:/bin:…) — the official CLIs
+# live in Homebrew/npm land, so extend it or the .app can't find `codex`.
+os.environ["PATH"] = ":".join(
+    [p for p in ("/opt/homebrew/bin", "/usr/local/bin",
+                 os.path.expanduser("~/.local/bin"),
+                 os.path.expanduser("~/.npm-global/bin"))
+     if os.path.isdir(p)] + [os.environ.get("PATH", "")])
 
 import subprocess
 import sys
-import threading
 
 
 def _memory_line():
@@ -94,4 +100,8 @@ def main():
 
 
 if __name__ == "__main__":
+    # In the frozen .app, multiprocessing children re-exec this binary; without
+    # freeze_support() each child boots the whole app again (respawn loop).
+    import multiprocessing
+    multiprocessing.freeze_support()
     main()

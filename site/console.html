@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glance — The Console</title>
+<link rel="stylesheet" href="assets/manner.css">
+<style>
+/* ============ the console: a desk, not a document ============ */
+html, body { height: 100%; overflow: hidden; }
+body { user-select: none; -webkit-user-select: none; cursor: default; }
+
+.console { position: relative; z-index: 1; height: 100vh;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+  max-width: 1080px; margin: 0 auto; padding: 30px 44px 26px; }
+
+/* masthead */
+.c-mast { display: flex; align-items: center; gap: 18px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+.c-mast .title { font-family: var(--text); text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.34em; color: var(--ink); }
+.c-mast .right { margin-left: auto; display: flex; gap: 22px; }
+
+/* status band */
+.status { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto;
+  gap: 34px; align-items: center; padding: 26px 0 22px; }
+#discplate { width: 132px; height: 132px; display: block; }
+.status h1 { font-size: 36px; line-height: 1.1; }
+.status .subs { margin-top: 10px; display: grid; gap: 5px; }
+.badge { text-align: right; }
+.badge .n { font-family: var(--display); font-size: 22px; }
+
+/* main grid */
+.deck { display: grid; grid-template-columns: 330px minmax(0, 1fr);
+  gap: 22px; min-height: 0; }
+.pane { display: flex; flex-direction: column; min-height: 0; }
+.pane .pane-head { display: flex; justify-content: space-between; align-items: baseline;
+  padding: 16px 22px 12px; border-bottom: 1px solid var(--rule-soft); }
+.pane .pane-body { padding: 8px 22px 16px; overflow-y: auto; min-height: 0; }
+
+.manner-list .leaders li { padding: 10px 0; }
+.manner-list .leaders .term { font-size: 10px; }
+.manner-list .leaders .worth { font-size: 13.5px; }
+
+/* the ledger */
+.ledger-pane .pane-body { padding-left: 70px; }
+.lrow { display: grid; grid-template-columns: 56px 64px minmax(0, 1fr);
+  gap: 14px; padding: 9px 0; align-items: baseline;
+  border-bottom: 1px solid rgba(203,194,171,0.35); }
+.lrow .t { font-family: var(--type); font-size: 10.5px; color: var(--ink-faint); }
+.lrow .k { font-family: var(--text); text-transform: uppercase; font-size: 8.5px;
+  letter-spacing: 0.22em; color: var(--oxblood); }
+.lrow .x { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.lrow .x.mono { font-family: var(--type); font-size: 12.5px; }
+.lrow.session { grid-template-columns: 1fr; text-align: center; padding: 14px 0 10px; }
+.lrow.session span { font-family: var(--text); text-transform: uppercase; font-size: 9px;
+  letter-spacing: 0.3em; color: var(--ink-faint); }
+.empty { text-align: center; padding: 60px 20px; }
+
+/* bottom bar */
+.c-foot { display: flex; gap: 14px; align-items: center;
+  border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 20px; }
+.c-foot .btn { padding: 12px 18px 11px 20px; font-size: 9.5px; }
+.c-foot .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<div class="plate-frame" aria-hidden="true"></div>
+
+<div class="console">
+  <header class="c-mast">
+    <svg class="monogram" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#221D12" stroke-width="1.5"/>
+      <circle cx="32" cy="32" r="24.5" fill="none" stroke="#221D12" stroke-width="0.75" opacity=".5"/>
+      <text x="32" y="42.5" font-family="Caslon Display, Georgia, serif" font-size="30"
+            text-anchor="middle" fill="#221D12">G</text>
+    </svg>
+    <span class="title">Glance · The Console</span>
+    <span class="right">
+      <span class="sc lbl-faint" id="c-version">v —</span>
+      <span class="sc lbl-faint" id="c-engine">engine —</span>
+    </span>
+  </header>
+
+  <section class="status">
+    <canvas id="discplate" aria-hidden="true"></canvas>
+    <div>
+      <h1 id="c-state">Composing itself…</h1>
+      <div class="subs">
+        <span class="sc" id="c-hint">Hold fn + Control anywhere, and speak · right ⌘ types you verbatim</span>
+        <span class="sc lbl-faint" id="c-memory">memory — consulting the ledger…</span>
+      </div>
+    </div>
+    <div class="badge">
+      <span class="sc lbl-faint">In the ledger</span><br>
+      <span class="n" id="c-count">—</span>
+    </div>
+  </section>
+
+  <section class="deck">
+    <div class="card pane">
+      <div class="pane-head"><span class="sc">The Manner</span></div>
+      <div class="pane-body manner-list">
+        <ul class="leaders">
+          <li><span class="term">Summons</span><span class="dots"></span>
+              <span class="worth">fn + ⌃, held</span></li>
+          <li><span class="term">Dictation</span><span class="dots"></span>
+              <span class="worth">fn + ⌃ + ⌘, held</span></li>
+          <li><span class="term">Verbatim</span><span class="dots"></span>
+              <span class="worth">right ⌘, held</span></li>
+          <li><span class="term">The agent</span><span class="dots"></span>
+              <span class="worth">“agent, …”</span></li>
+          <li><span class="term">The coder</span><span class="dots"></span>
+              <span class="worth">“code, …”</span></li>
+          <li><span class="term">Halt</span><span class="dots"></span>
+              <span class="worth">Esc</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card ledger pane ledger-pane">
+      <div class="pane-head">
+        <span class="sc">The Ledger</span>
+        <span class="figcap" id="c-logpath">~/.glance/glance.log</span>
+      </div>
+      <div class="pane-body" id="c-ledger">
+        <div class="empty">
+          <span class="sc lbl-faint">Consulting the ledger…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="c-foot">
+    <button class="btn btn-ox" id="b-attend">Begin attendance</button>
+    <button class="btn" id="b-log">Open the log</button>
+    <button class="btn" id="b-memory">The memory</button>
+    <button class="btn" id="b-source">Source</button>
+    <span class="spacer"></span>
+    <a href="#" class="quiet-link" id="b-quit">Withdraw</a>
+  </footer>
+</div>
+
+<script src="assets/engine.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const disc = new Engrave.Rosette($("#discplate"), { mode: "disc" });
+  let child = false;   /* did WE start the attendant */
+
+  const api = () => window.pywebview && window.pywebview.api;
+
+  function esc(s) { const d = document.createElement("span"); d.textContent = s; return d.innerHTML; }
+
+  function renderLedger(rows) {
+    const box = $("#c-ledger");
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty"><span class="sc lbl-faint">' +
+        'Nothing in the ledger yet — hold the keys, and ask.</span></div>';
+      return;
+    }
+    box.innerHTML = rows.map(r => {
+      if (r.kind === "session")
+        return `<div class="lrow session"><span>— session of ${esc(r.text)} —</span></div>`;
+      const mono = (r.kind === "typed") ? " mono" : "";
+      return `<div class="lrow"><span class="t">${esc(r.t)}</span>` +
+             `<span class="k">${esc(r.kind)}</span>` +
+             `<span class="x${mono}">${esc(r.text)}</span></div>`;
+    }).join("");
+  }
+
+  async function poll() {
+    if (!api()) return;
+    try {
+      const st = await api().status();
+      $("#c-version").textContent = "v " + st.version;
+      $("#c-engine").textContent = "engine " + st.backend;
+      $("#c-state").textContent = st.running
+        ? (st.listening ? "Listening." : "In attendance.")
+        : "At rest.";
+      $("#c-memory").textContent = st.memory;
+      $("#c-hint").textContent = st.running
+        ? "Hold fn + Control anywhere, and speak · right ⌘ types you verbatim"
+        : "It is not yet listening — begin attendance below, or run it from a terminal";
+      disc.listen(!!st.listening);
+      const b = $("#b-attend");
+      if (st.running && !child) { b.textContent = "In service elsewhere"; b.disabled = true; }
+      else if (st.running && child) { b.textContent = "End attendance"; b.disabled = false; }
+      else { b.textContent = "Begin attendance"; b.disabled = false; child = false; }
+
+      const lg = await api().ledger();
+      $("#c-count").textContent = lg.count === 0 ? "nothing yet" :
+        lg.count + (lg.count === 1 ? " entry" : " entries");
+      renderLedger(lg.rows);
+    } catch (e) { /* the shell will be back */ }
+  }
+
+  let polling = false;
+  const startPolling = (ms) => {
+    if (polling) return; polling = true;
+    poll(); setInterval(poll, ms);
+  };
+  addEventListener("pywebviewready", () => startPolling(2500));
+  setTimeout(() => { if (api()) startPolling(3000); }, 1400); /* belt & braces */
+
+  $("#b-attend").addEventListener("click", async () => {
+    const st = await api().status();
+    if (st.running && child) { await api().end(); child = false; }
+    else if (!st.running) { await api().begin(); child = true; }
+    setTimeout(poll, 700);
+  });
+  $("#b-log").addEventListener("click", () => api() && api().open_log());
+  $("#b-memory").addEventListener("click", () => api() && api().memory());
+  $("#b-source").addEventListener("click", () => api() && api().open_source());
+  $("#b-quit").addEventListener("click", (e) => { e.preventDefault(); api() && api().quit(); });
+})();
+</script>
+</body>
+</html>
