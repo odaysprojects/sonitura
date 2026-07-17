@@ -12,8 +12,6 @@
 <style>
 /* ============ the prospectus: page-specific composition ============ */
 
-section { scroll-margin-top: 76px; }
-
 /* ---------- hero ---------- */
 .hero { position: relative; display: grid;
         grid-template-rows: auto minmax(190px, 1fr);
@@ -31,46 +29,48 @@ section { scroll-margin-top: 76px; }
 .wordmark-rule { max-width: 420px; margin: clamp(14px, 2.4vh, 24px) auto; }
 
 .dictum { font-size: clamp(18px, 2vw, 21.5px); line-height: 1.68;
-          max-width: 44ch; margin: 0 auto; text-wrap: balance; }
-.dictum .pointer-word { white-space: nowrap; }
-.hero-aside { font-size: 14px; color: var(--ink-mid); max-width: 52ch;
-              margin: 18px auto 0; }
-.hero-acts { display: flex; gap: 34px; justify-content: center; align-items: center;
-             margin-top: clamp(26px, 4.5vh, 44px); }
+          max-width: 46ch; margin: 0 auto; text-wrap: balance; }
+.hero-acts { display: flex; justify-content: center; align-items: center;
+             margin-top: clamp(30px, 5vh, 50px); }
 
 .horizon-wrap { position: relative; margin-top: 22px; min-height: 190px;
                 display: flex; flex-direction: column; justify-content: flex-end; }
-.plate-room { position: relative; flex: 1; min-height: 150px; }
+.plate-room { position: relative; flex: 1; min-height: 160px; }
 #plate { position: absolute; bottom: 0; left: 0; right: 0; margin: 0 auto;
-         width: min(1080px, 94vw); height: min(100%, 470px); }
-.horizon { overflow: hidden; }
-.figrow { display: flex; justify-content: flex-end; padding-top: 9px; padding-bottom: 14px; }
+         width: min(1120px, 96vw); height: min(100%, 480px); }
+.horizon { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 2;
+           overflow: hidden; }
+.figrow { display: flex; justify-content: space-between; align-items: baseline;
+          gap: 26px; padding-top: 30px; padding-bottom: 14px; }
+.figrow .figcap { white-space: nowrap; }
+.figrow .sourceline { white-space: normal; text-align: left; }
 
 /* ---------- chapters ---------- */
-.chapter { padding: clamp(84px, 12vh, 128px) 0 30px; }
-.chapterhead { text-align: center; margin-bottom: clamp(44px, 7vh, 72px); }
-.chapterhead .numeral { display: block; margin-bottom: 18px; }
+.chapter { padding: clamp(60px, 9vh, 96px) 0 26px; }
+.chapterhead { position: relative; text-align: center;
+               margin-bottom: clamp(36px, 6vh, 58px); }
+.chapterhead .numeral { position: absolute; left: 0; top: 10px; }
 .chapterhead h2 { font-size: clamp(30px, 4vw, 40px); letter-spacing: 0.01em; }
 .chapterlede { font-size: 15px; color: var(--ink-mid); max-width: 52ch;
                margin: 16px auto 0; text-wrap: balance; }
 
-.divider { display: flex; justify-content: center; padding: clamp(40px, 7vh, 64px) 0; }
-.divider canvas { width: 290px; height: 60px; }
+.divider { display: flex; justify-content: center; padding: clamp(26px, 4.5vh, 44px) 0; }
+.divider canvas { width: 300px; height: 22px; }
 
 /* ---------- I. the manner ---------- */
-.clauses { list-style: none; max-width: 920px; margin: 0 auto; }
-.clause { display: grid; grid-template-columns: minmax(0, 620px) 220px;
-          gap: 58px; justify-content: center; align-items: baseline;
+.clauses { list-style: none; max-width: 980px; margin: 0 auto; }
+.clause { display: grid; grid-template-columns: minmax(0, 600px) 1fr;
+          gap: 70px; justify-content: center; align-items: baseline;
           padding: 30px 0; }
 .clause + .clause { border-top: 1px solid var(--rule-soft); }
 .clause .body { font-size: 17.5px; }
 .clause .versal { font-family: var(--text); text-transform: uppercase;
-  font-size: 12.5px; letter-spacing: 0.26em; color: var(--oxblood); }
-.clause .note { font-family: var(--text); text-transform: uppercase;
-  font-size: 9.5px; letter-spacing: 0.22em; line-height: 2.1; color: var(--ink-faint);
-  padding-top: 5px; }
-.clause .note .path { font-family: var(--type); text-transform: none;
-  font-size: 11px; letter-spacing: 0; }
+  font-size: 12.5px; letter-spacing: 0.22em; color: var(--ink); }
+.clause .note { font-family: var(--text); font-style: italic;
+  font-size: 13.5px; line-height: 1.7; color: var(--ink-mid);
+  justify-self: end; text-align: right; max-width: 240px; padding-top: 3px; }
+.clause .note .path { font-family: var(--type); font-style: normal;
+  font-size: 11.5px; }
 
 /* ---------- II. a demonstration ---------- */
 .demo-card { max-width: 940px; margin: 0 auto;
@@ -83,7 +83,7 @@ section { scroll-margin-top: 76px; }
   text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.26em;
   color: var(--ink-faint); min-height: 2.6em; }
 
-.exchange { min-height: 264px; }
+.exchange { min-height: 176px; }
 .xrow { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 22px;
         padding: 13px 0; align-items: baseline; }
 .xrow + .xrow { border-top: 1px solid var(--rule-soft); }
@@ -127,24 +127,24 @@ section { scroll-margin-top: 76px; }
 .tariff-foot { border-top: 1px solid var(--rule-soft); margin-top: 26px; padding-top: 20px;
                display: grid; gap: 10px; }
 
-/* ---------- V. delivery ---------- */
-.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 470px));
-         gap: 26px; justify-content: center; }
-.door { padding: 40px 44px 38px; display: flex; flex-direction: column; }
-.door h3 { font-size: 25px; margin: 14px 0 10px; }
-.door p { font-size: 15px; color: var(--ink-mid); }
-.door .path { font-family: var(--type); font-size: 13px; color: var(--ink); }
-.cmdwell { display: flex; align-items: center; gap: 14px; margin-top: 22px;
-           padding: 13px 16px; }
+/* ---------- V. delivery: one sheet, two entries ---------- */
+.delivery-sheet { max-width: 880px; margin: 0 auto; padding: 16px 60px; }
+.doorrow { display: grid; grid-template-columns: 175px minmax(0, 1fr);
+           gap: 48px; padding: 34px 0; }
+.doorrow + .doorrow { border-top: 1px solid var(--rule-soft); }
+.doorterm { padding-top: 7px; }
+.doorrow h3 { font-size: 23px; margin: 0 0 9px; }
+.doorrow p { font-size: 15px; color: var(--ink-mid); }
+.doorrow .path { font-family: var(--type); font-size: 13px; color: var(--ink); }
+.cmdwell { display: flex; align-items: center; gap: 16px; margin-top: 20px;
+           padding: 12px 16px; }
 .cmdwell code { flex: 1; font-family: var(--type); font-size: 11px; white-space: nowrap;
                 overflow-x: auto; scrollbar-width: none; }
-.cmdwell button { font-family: var(--text); text-transform: uppercase; font-size: 9px;
-  letter-spacing: 0.22em; background: none; border: 1px solid var(--ink-mid);
-  color: var(--ink-mid); padding: 8px 12px 7px 14px; cursor: pointer; white-space: nowrap; }
-.cmdwell button:hover { border-color: var(--oxblood); color: var(--oxblood); }
-.door .fine { margin-top: 14px; font-size: 12.5px; color: var(--ink-faint); }
-.door .btn { align-self: flex-start; margin-top: 24px; }
-.delivery-line { text-align: center; margin-top: 44px; }
+.cmdwell .quiet-link { background: none; border-top: 0; border-left: 0; border-right: 0;
+                       cursor: pointer; }
+.doorrow .fine { margin-top: 13px; font-size: 12.5px; color: var(--ink-faint); }
+.doorrow .btn { justify-self: start; margin-top: 20px; }
+.delivery-line { text-align: center; margin-top: 40px; }
 
 /* ---------- colophon ---------- */
 .colophon { text-align: center; padding: clamp(70px, 10vh, 110px) 0 100px; }
@@ -155,20 +155,25 @@ section { scroll-margin-top: 76px; }
 .colophon .imprint { margin-top: 30px; }
 
 /* ---------- narrow sheets ---------- */
-@media (max-width: 560px) {
-  .hero-acts { flex-direction: column; gap: 22px; }
-}
 @media (max-width: 960px) {
   .clause { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .clause .note { padding-top: 0; }
+  .clause .note { justify-self: start; text-align: left; max-width: none; padding-top: 0; }
   .memory-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .doors { grid-template-columns: minmax(0, 1fr); }
+  .doorrow { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 28px 0; }
+  .delivery-sheet { padding: 8px 30px; }
   .demo-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .seal-col { display: flex; align-items: center; gap: 24px; text-align: left; }
   .seal-col .seal { margin: 0; flex: none; }
   .demo-card { padding: 36px 30px 30px 64px; }
-  .masthead nav a:not(.gh) { display: none; }
+  .masthead nav a:not(.gh) span { display: none; }
+  .masthead nav a:not(.gh)::before { content: attr(data-n); }
+  .masthead nav { gap: 18px; }
   .tariff { padding: 34px 28px 30px; }
+  .chapterhead .numeral { position: static; display: block; margin-bottom: 14px; }
+  .figrow { flex-direction: column; gap: 8px; align-items: flex-start; }
+}
+@media (max-width: 720px) {
+  .btn { letter-spacing: 0.22em; padding: 15px 24px 13px 26px; }
 }
 </style>
 </head>
@@ -185,11 +190,11 @@ section { scroll-margin-top: 76px; }
             text-anchor="middle" fill="#221D12">G</text>
     </svg>
     <nav aria-label="Contents">
-      <a href="#manner">The Manner</a>
-      <a href="#demonstration">A Demonstration</a>
-      <a href="#memory">The Memory</a>
-      <a href="#particulars">Particulars</a>
-      <a href="#delivery">Delivery</a>
+      <a href="#manner" data-n="I"><span>The Manner</span></a>
+      <a href="#demonstration" data-n="II"><span>A Demonstration</span></a>
+      <a href="#memory" data-n="III"><span>The Memory</span></a>
+      <a href="#particulars" data-n="IV"><span>Particulars</span></a>
+      <a href="#delivery" data-n="V"><span>Delivery</span></a>
       <a class="gh" href="https://github.com/SYFT8/glance">GitHub</a>
     </nav>
   </div>
@@ -203,22 +208,23 @@ section { scroll-margin-top: 76px; }
     <p class="sc warrant"><i></i>By appointment to the owner of this Macintosh<i></i></p>
     <h1 class="wordmark">GLANCE</h1>
     <hr class="rule-fleuron wordmark-rule"><!-- lozenge inserted by script -->
-    <p class="dictum">Hold a key and ask. It has already seen your screen;
-       it answers aloud, types where your cursor waits, and
-       <span class="pointer-word">points when pointing helps.</span></p>
-    <p class="hero-aside">The intelligence is the ChatGPT plan you already keep,
-       through its official CLI. No new bill, no API key, no telemetry.</p>
+    <p class="dictum">Hold a key and ask. It looks at your screen as you speak,
+       answers aloud, types where your cursor waits, and points at the spot
+       that matters.</p>
     <div class="hero-acts">
       <a class="btn" href="#delivery">Take Delivery</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/glance">Read the Source</a>
     </div>
   </div>
   <div class="horizon-wrap">
     <div class="plate-room">
       <canvas id="plate" aria-label="An engine-turned rosette, engraved fresh for this visit"></canvas>
+      <div class="horizon"><div class="microprint" id="microprint" aria-hidden="true"></div></div>
     </div>
-    <div class="horizon"><div class="microprint" id="microprint" aria-hidden="true"></div></div>
-    <div class="sheet figrow"><span class="figcap" id="platecap">Fig. I — the engine, at rest</span></div>
+    <div class="sheet figrow">
+      <span class="figcap sourceline">The mind is the ChatGPT plan you already keep —
+        nothing further to buy, nothing reported home</span>
+      <span class="figcap" id="platecap">Fig. I — the engine, at rest</span>
+    </div>
   </div>
 </section>
 

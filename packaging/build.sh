@@ -12,6 +12,12 @@ PY=.venv/bin/python
 
 $PY -m PyInstaller --version >/dev/null 2>&1 || $PY -m pip install -q pyinstaller
 
+if [ ! -f packaging/Glance.icns ]; then
+  echo "▸ generating app icon"
+  $PY -c "import PIL" 2>/dev/null || $PY -m pip install -q pillow
+  $PY packaging/make_icon.py
+fi
+
 echo "▸ building Glance.app v$VERSION ($(uname -m))"
 rm -rf build dist
 $PY -m PyInstaller packaging/glance.spec --noconfirm --log-level WARN

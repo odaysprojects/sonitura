@@ -55,14 +55,15 @@ body {
 body::before {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background-image:
-    repeating-linear-gradient(0deg, rgba(34,29,18,0.016) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(34,29,18,0.008) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(34,29,18,0.02) 0 1px, transparent 1px 112px);
 }
-/* the gilt top edge of the sheet — one edge, at the top of the sheet itself */
+/* the gilt top edge of the sheet — matte leaf over an ink rule, one edge only */
 body::after {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 96;
-  background: linear-gradient(90deg, #8a6b2e, #c9a55a 22%, #a5813b 47%, #d8b96c 72%, #8a6b2e);
-  opacity: .82;
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 96;
+  background: var(--gilt);
+  border-bottom: 1px solid rgba(34,29,18,0.3);
+  opacity: .9;
 }
 
 ::selection { background: var(--oxblood); color: var(--paper); }
@@ -84,13 +85,13 @@ a:hover { color: var(--oxblood); text-decoration-color: var(--oxblood); }
 
 .sc, .lbl {
   font-family: var(--text); text-transform: uppercase;
-  font-size: 10.5px; letter-spacing: 0.30em; line-height: 1.6;
+  font-size: 10.5px; letter-spacing: 0.24em; line-height: 1.6;
   color: var(--ink-mid); font-variant-numeric: lining-nums;
 }
 .lbl-faint { color: var(--ink-faint); }
 .lbl-ox { color: var(--oxblood); }
 
-.numeral { color: var(--oxblood); letter-spacing: 0.34em; }
+.numeral { color: var(--ink-mid); letter-spacing: 0.3em; }
 
 /* ---------- rules & ornaments ---------- */
 .rule { border: 0; border-top: 1px solid var(--rule); }
@@ -118,10 +119,11 @@ a:hover { color: var(--oxblood); text-decoration-color: var(--oxblood); }
   border: 1px solid var(--ink); padding: 16px 30px 14px 32px;
   transition: background .16s ease, color .16s ease, transform .05s ease;
 }
-.btn:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+.btn:hover { color: var(--oxblood); border-color: var(--oxblood);
+             box-shadow: inset 0 0 0 1px var(--oxblood); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn-ox { border-color: var(--oxblood); color: var(--oxblood); }
-.btn-ox:hover { background: var(--oxblood); color: var(--paper); }
+.btn-ox:hover { box-shadow: inset 0 0 0 1px var(--oxblood); }
 .btn[disabled] { opacity: .4; pointer-events: none; }
 
 /* quiet inline action */
@@ -146,7 +148,7 @@ a:hover { color: var(--oxblood); text-decoration-color: var(--oxblood); }
 .leaders { list-style: none; }
 .leaders li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; }
 .leaders .term { font-family: var(--text); text-transform: uppercase; font-size: 11px;
-  letter-spacing: 0.26em; color: var(--ink); white-space: nowrap; }
+  letter-spacing: 0.22em; color: var(--ink); white-space: nowrap; }
 .leaders .dots { flex: 1; min-width: 24px; height: 2px; transform: translateY(-3px);
   background-image: radial-gradient(circle, #A79C80 0.9px, transparent 1.15px);
   background-size: 8px 2px; background-repeat: repeat-x; background-position: 0 50%; }
@@ -156,7 +158,7 @@ a:hover { color: var(--oxblood); text-decoration-color: var(--oxblood); }
 
 /* ---------- footnotes ---------- */
 .footnote { font-size: 13.5px; line-height: 1.7; color: var(--ink-mid); }
-.footnote .mark, sup.mark { color: var(--oxblood); font-style: normal; }
+.footnote .mark, sup.mark { color: var(--ink-mid); font-style: normal; }
 
 /* ---------- typewritten matter ---------- */
 .typed { font-family: var(--type); font-size: 14.5px; line-height: 1.75; color: var(--ink); }
@@ -190,16 +192,15 @@ figcaption, .figcap { font-family: var(--text); text-transform: uppercase;
 .seal .ring svg { overflow: visible; }
 .seal .ring circle { transform-origin: 50% 50%; }
 
-/* ---------- masthead ---------- */
-.masthead { position: sticky; top: 0; z-index: 60;
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+/* ---------- masthead: a running head, printed once ---------- */
+.masthead { position: relative; z-index: 60;
+  background: var(--paper);
   border-bottom: 1px solid var(--rule); }
 .masthead-in { display: flex; align-items: center; gap: 26px;
   padding: 15px 10px 13px; }
 .masthead nav { margin-left: auto; display: flex; gap: 26px; align-items: baseline; }
 .masthead nav a { font-family: var(--text); text-transform: uppercase; font-size: 10px;
-  letter-spacing: 0.26em; color: var(--ink-mid); text-decoration: none; }
+  letter-spacing: 0.22em; color: var(--ink-mid); text-decoration: none; }
 .masthead nav a:hover { color: var(--oxblood); }
 .masthead nav a.gh { color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
 
