@@ -1,0 +1,5 @@
+faster-whisper>=1.0
+sounddevice>=0.4.6
+numpy
+pynput>=1.7.6
+rumps>=0.4

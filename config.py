@@ -1,0 +1,92 @@
+"""Runtime configuration — everything is overridable via GLANCE_* environment variables."""
+import os
+import sys
+
+APP_NAME = "Glance"
+
+
+def _version():
+    # VERSION sits next to the sources in dev, in the bundle root when frozen.
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    try:
+        with open(os.path.join(base, "VERSION")) as f:
+            return f.read().strip()
+    except OSError:
+        return "0.0.0-dev"
+
+
+APP_VERSION = _version()
+
+
+def _bool(name, default):
+    v = os.environ.get(name)
+    if v is None:
+        return default
+    return v.strip().lower() not in ("0", "false", "no", "off")
+
+
+# --- Speech-to-text (local, faster-whisper) ---
+# "base.en" is fast and accurate for English; try "small" or "large-v3-turbo" for other
+# languages or higher accuracy (bigger download, slower).
+WHISPER_MODEL = os.environ.get("GLANCE_WHISPER_MODEL", "base.en")
+# fast raw dictation has no LLM cleanup pass but speed IS the feature; tiny.en
+# measured ~390ms for a 3s utterance vs ~750ms for base.en
+FAST_WHISPER_MODEL = os.environ.get("GLANCE_FAST_WHISPER_MODEL", "tiny.en")
+SAMPLE_RATE = 16000
+MIN_SPEECH_SECONDS = 0.4
+
+# --- LLM backend ---
+# "codex"  -> OpenAI Codex CLI, rides your ChatGPT-plan Codex quota (codex login)
+# "claude" -> Claude Code CLI, rides your Claude subscription (experimental)
+BACKEND = os.environ.get("GLANCE_BACKEND", "codex")
+CODEX_BIN = os.environ.get("GLANCE_CODEX_BIN", "codex")
+CLAUDE_BIN = os.environ.get("GLANCE_CLAUDE_BIN", "claude")
+MODEL = os.environ.get("GLANCE_MODEL")  # None -> backend/account default
+REASONING_EFFORT = os.environ.get("GLANCE_REASONING", "low")  # low = snappy voice answers
+LLM_TIMEOUT = int(os.environ.get("GLANCE_TIMEOUT", "240"))
+# Set GLANCE_CODEX_USER_CONFIG=1 to load your ~/.codex/config.toml (MCP servers, profiles…)
+# into every voice query. Off by default: personal MCP servers can add seconds per call.
+CODEX_USER_CONFIG = _bool("GLANCE_CODEX_USER_CONFIG", False)
+
+# --- Text-to-speech (built-in macOS `say`) ---
+VOICE = os.environ.get("GLANCE_VOICE")  # e.g. "Samantha"; None -> system default voice
+SPEECH_RATE = os.environ.get("GLANCE_SPEECH_RATE")  # words per minute, e.g. "200"
+
+# --- Pointer overlay ---
+POINTER = _bool("GLANCE_POINTER", True)
+
+# --- Voice-intent routing in assistant mode ---
+# "agent, <task>"  -> screen-control agent: clicks and types on your actual screen
+# "code, <task>"   -> coding agent with write access limited to AGENT_WORKSPACE
+# "type/write …"   -> typed into the frontmost app instead of spoken back
+AGENT_TRIGGERS = ("hey agent", "agent")
+CODE_TRIGGERS = ("hey coder", "coder", "code")
+TYPE_TRIGGERS = ("type", "dictate", "write")
+AGENT_MAX_STEPS = int(os.environ.get("GLANCE_AGENT_MAX_STEPS", "8"))
+DRY_RUN = _bool("GLANCE_DRY_RUN", False)  # print screen-control actions, don't do them
+AGENT_WORKSPACE = os.path.expanduser(
+    os.environ.get("GLANCE_AGENT_WORKSPACE", "~/GlanceWorkspace"))
+
+# --- Fast dictation (hold right-Cmd) ---
+FAST_MIN_HOLD_SECONDS = 0.35
+
+# --- Internal state (screenshots, backend output files) ---
+STATE_DIR = os.path.expanduser("~/.glance")
+
+# --- Memory / personalization (preview: archiver + stage-1 ingestion) ---
+# Verbatim transcript archive + distilled per-session records live under STATE_DIR:
+#   ~/.glance/archive/{claude,codex}/...   and   ~/.glance/memory.sqlite
+# Engine for distillation: "auto" picks api-key > codex login > claude CLI.
+MEMORY_ENGINE = os.environ.get("GLANCE_MEMORY_ENGINE", "auto")  # auto|api|codex|claude
+MEMORY_MODEL = os.environ.get("GLANCE_MEMORY_MODEL")  # None -> engine default
+MEMORY_API_BASE = os.environ.get("GLANCE_MEMORY_API_BASE", "https://api.openai.com/v1")
+MEMORY_API_KEY = os.environ.get("GLANCE_MEMORY_API_KEY") or os.environ.get("OPENAI_API_KEY")
+MEMORY_MAX_CHARS = int(os.environ.get("GLANCE_MEMORY_MAX_CHARS", "32000"))
+# Sessions touched more recently than this are considered still active and skipped.
+MEMORY_MIN_IDLE_HOURS = float(os.environ.get("GLANCE_MEMORY_MIN_IDLE_HOURS", "2"))
+# Per-run cap when distilling on a subscription (codex/claude) so background work
+# never eats the rate limits you need for real work. API/local engines: uncapped.
+# Override per run with --limit N (0 = unlimited).
+MEMORY_SUBSCRIPTION_LIMIT = int(os.environ.get("GLANCE_MEMORY_SUBSCRIPTION_LIMIT", "25"))
+MEMORY_REASONING = os.environ.get("GLANCE_MEMORY_REASONING", "low")
+MEMORY_WORKERS = int(os.environ.get("GLANCE_MEMORY_WORKERS", "4"))
