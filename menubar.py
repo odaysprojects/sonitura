@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Glance as a macOS menu-bar app — the entry point of the packaged Glance.app.
+"""Sonitura as a macOS menu-bar app — the entry point of the packaged Sonitura.app.
 
 Built directly on AppKit (no rumps — it fails to materialize status items on
 macOS 26). Hard-won design rules encoded here:
@@ -32,7 +32,7 @@ import subprocess
 import sys
 import threading
 
-BUNDLE_ID = "dev.burnban.glance"
+BUNDLE_ID = "com.syft8.sonitura"
 
 
 def _memory_line():
@@ -52,7 +52,7 @@ def _memory_line():
 def _bundle_path():
     if getattr(sys, "frozen", False):
         return os.path.abspath(os.path.join(sys.executable, "..", "..", ".."))
-    return None
+    return os.environ.get("SONITURA_BUNDLE")  # set by the dev launcher
 
 
 def _self_command(*args):
@@ -67,13 +67,13 @@ def _esc(text):
     return text.replace("\\", "").replace('"', "'")
 
 
-def notify(text, title="Glance"):
+def notify(text, title="Sonitura"):
     subprocess.Popen(["osascript", "-e",
                       'display notification "%s" with title "%s"'
                       % (_esc(text), _esc(title))])
 
 
-def dialog(text, title="Glance"):
+def dialog(text, title="Sonitura"):
     """Non-blocking floating dialog via osascript (renders reliably where
     NSAlert from a background app does not)."""
     subprocess.Popen(["osascript", "-e",
@@ -102,12 +102,13 @@ def run_menubar():
     nsapp.setActivationPolicy_(NSApplicationActivationPolicyAccessory)
 
     # single instance: the respawn/duplicate class of bugs ends here
-    if getattr(sys, "frozen", False):
+    if getattr(sys, "frozen", False) or os.environ.get("SONITURA_BUNDLE"):
+        own = (os.getpid(), os.getppid())  # the dev launcher is our parent
         mine = [a for a in NSWorkspace.sharedWorkspace().runningApplications()
                 if a.bundleIdentifier() == BUNDLE_ID
-                and a.processIdentifier() != os.getpid()]
+                and a.processIdentifier() not in own]
         if mine:
-            print("another Glance instance is running — exiting this one")
+            print("another Sonitura instance is running — exiting this one")
             return
 
     STEPS = [
@@ -190,8 +191,8 @@ def run_menubar():
             except Exception:
                 import traceback
                 traceback.print_exc()
-                dialog("Glance hit an unexpected error. "
-                       "Details: ~/.glance/glance.log")
+                dialog("Sonitura hit an unexpected error. "
+                       "Details: %s/glance.log" % config.STATE_DIR)
 
         # ---- normal operation ----
         @objc.python_method
@@ -204,9 +205,9 @@ def run_menubar():
                 (_memory_line(), self.open_memory_setup),
                 None,
                 ("Open Log", self.open_log),
-                ("About Glance %s" % config.APP_VERSION, self.open_about),
+                ("About Sonitura %s" % config.APP_VERSION, self.open_about),
                 None,
-                ("Quit Glance", lambda: nsapp.terminate_(None)),
+                ("Quit Sonitura", lambda: nsapp.terminate_(None)),
             ])
             NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
                 120.0, self, "refreshMemory:", None, True)
@@ -219,7 +220,7 @@ def run_menubar():
             from main import App
             self.core = App()
             self.core.start()
-            speak("Glance is ready. Hold control option and talk.")
+            speak("Sonitura is ready. Hold control option and talk.")
             notify("Ready — hold ⌃ Control + ⌥ Option and talk.")
 
         def refreshMemory_(self, _timer):
@@ -238,13 +239,13 @@ def run_menubar():
             if hidden:
                 self.announced_hidden = True
                 print("status icon got zero width — menu bar is full")
-                dialog("Glance is running, but your menu bar is too full to "
+                dialog("Sonitura is running, but your menu bar is too full to "
                        "show the eye icon (the notch plus existing icons).\n\n"
                        "Everything still works: hold ⌃ Control + ⌥ Option and "
                        "talk.\n\nTo see the icon, ⌘-drag some other icons off "
                        "the menu bar, or remove Control Center modules in "
                        "System Settings → Control Center.",
-                       title="Glance is running (icon hidden)")
+                       title="Sonitura is running (icon hidden)")
 
         # ---- first-run wizard: poll-driven, no modals, main thread clean ----
         @objc.python_method
@@ -256,19 +257,19 @@ def run_menubar():
                 entries.append(("⚪  " + title, (lambda n=name: perms.open_settings(n)),
                                 name))
             entries += [None, ("Open Log", self.open_log),
-                        ("Quit Glance", lambda: nsapp.terminate_(None))]
+                        ("Quit Sonitura", lambda: nsapp.terminate_(None))]
             self._menu(entries)
             if not self.mic_poked:
                 self.mic_poked = True
                 threading.Thread(target=perms.microphone_poke, daemon=True).start()
-            dialog("Glance needs a few macOS permissions to see your screen, "
+            dialog("Sonitura needs a few macOS permissions to see your screen, "
                    "hear you, and type for you.\n\nI'll open the right System "
-                   "Settings pane for each one — flip the Glance toggle ON.\n\n"
-                   "macOS may quit Glance when you flip a switch; that's "
-                   "normal. Reopen Glance and setup continues where you left "
-                   "off.", title="Let's finish setting up Glance")
-            speak("Let's finish setting up Glance. I'll open System Settings "
-                  "for each permission. Turn each Glance toggle on.")
+                   "Settings pane for each one — flip the Sonitura toggle ON.\n\n"
+                   "macOS may quit Sonitura when you flip a switch; that's "
+                   "normal. Reopen Sonitura and setup continues where you left "
+                   "off.", title="Let's finish setting up Sonitura")
+            speak("Let's finish setting up Sonitura. I'll open System Settings "
+                  "for each permission. Turn each Sonitura toggle on.")
             self.advance()
             NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
                 2.0, self, "tick:", None, True)
@@ -294,15 +295,15 @@ def run_menubar():
                         threading.Thread(
                             target=lambda n=name: perms.open_settings(n),
                             daemon=True).start()
-                        notify("Turn ON '%s' for Glance — %s." % (title, why))
-                        speak("Please turn on %s for Glance." % title)
+                        notify("Turn ON '%s' for Sonitura — %s." % (title, why))
+                        speak("Please turn on %s for Sonitura." % title)
                     self.paint_steps()
                     return
             self.current = None
             self.paint_steps()
             print("wizard: all permissions granted — relaunching")
-            notify("Permissions complete — restarting Glance…")
-            speak("All set. Restarting Glance.")
+            notify("Permissions complete — restarting Sonitura…")
+            speak("All set. Restarting Sonitura.")
             NSTimer.scheduledTimerWithTimeInterval_target_selector_userInfo_repeats_(
                 1.5, self, "doRelaunch:", None, False)
 
@@ -332,7 +333,7 @@ def run_menubar():
 
         @objc.python_method
         def open_about(self):
-            subprocess.Popen(["open", "https://github.com/SYFT8/glance"])
+            subprocess.Popen(["open", "https://github.com/SYFT8/sonitura"])
 
     delegate = Delegate.alloc().init()
     nsapp.setDelegate_(delegate)

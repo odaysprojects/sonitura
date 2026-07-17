@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Glance — an open-source, screen-aware voice assistant for macOS.
+"""Sonitura — an open-source, screen-aware voice assistant for macOS.
 
-Hold Ctrl+Option and talk: Glance screenshots your screen, transcribes your speech
-locally, asks your existing Codex (ChatGPT-plan) or Claude subscription through the
-official CLI, and speaks the answer — optionally pointing at the relevant spot.
+Hold Ctrl+Option and talk: Sonitura screenshots your screen, transcribes your
+speech locally, asks your existing Codex (ChatGPT-plan) or Claude subscription
+through the official CLI, and speaks the answer — optionally pointing at the spot.
 
 Hold Ctrl+Option+Cmd: screen-aware dictation, rewritten for the frontmost app.
 Hold right-Cmd alone: fast raw dictation — local transcription typed instantly.
 Say "agent, <task>": the model clicks and types on your screen to do it.
-Say "code, <task>": a coding agent works inside ~/GlanceWorkspace.
+Say "code, <task>": a coding agent works inside its own workspace folder.
 """
 import argparse
 import os
@@ -27,12 +27,10 @@ import typist
 from codex_client import BackendError, get_backend
 
 BANNER = rf"""
-   ____ _
-  / ___| | __ _ _ __   ___ ___
- | |  _| |/ _` | '_ \ / __/ _ \
- | |_| | | (_| | | | | (_|  __/
-  \____|_|\__,_|_| |_|\___\___|
-  screen-aware voice assistant, powered by the subscription you already pay for
+  ─────────────────────────────────────────────────────────────
+   S O N I T U R A · a voice assistant that sees your screen
+   runs on the subscription you already pay for
+  ─────────────────────────────────────────────────────────────
 
   hold fn+⌃ (or ⌃+⌥)     talk to your screen (spoken answer)
   hold fn+⌃+⌘ (or ⌃⌥⌘)   screen-aware dictation into the frontmost app
@@ -381,7 +379,7 @@ class App:
             else:
                 print("   ❗ macOS is showing the Accessibility request now (or it was "
                       "denied earlier).\n     Enable your terminal in System Settings → "
-                      "Privacy & Security → Accessibility,\n     then restart Glance — "
+                      "Privacy & Security → Accessibility,\n     then restart Sonitura — "
                       "clicks and typing are silently ignored until then.")
         except Exception:
             pass
@@ -398,7 +396,7 @@ class App:
                       (learned, "on" if prefs["auto_ingest"] else "off"))
             else:
                 print("   🧠 memory: not set up — run `python -m memory setup` "
-                      "to give Glance long-term memory")
+                      "to give Sonitura long-term memory")
         except Exception:
             pass
 

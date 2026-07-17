@@ -2,7 +2,7 @@
 
 Precedence: CLI flag > GLANCE_MEMORY_* env var > this file > config.py default.
 The file is what makes the guided setup stick — a new user answers once and both
-the CLI and Glance's background refresh honor it from then on.
+the CLI and Sonitura's background refresh honor it from then on.
 """
 import json
 import os

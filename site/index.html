@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glance — a voice assistant that sees your screen</title>
-<meta name="description" content="Hold a key and ask. Glance looks at your screen as you speak, answers aloud, types where your cursor waits — riding the ChatGPT plan you already keep. Open source, for macOS.">
-<meta property="og:title" content="Glance — a voice assistant that sees your screen">
-<meta property="og:description" content="Hold a key and ask. It looks as you speak. Open source; the mind is the subscription you already keep.">
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%23F4EFE3"/><circle cx="32" cy="32" r="26" fill="none" stroke="%23221D12" stroke-width="2"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="%23221D12" stroke-width="1" opacity=".45"/><text x="32" y="43" font-family="Georgia,serif" font-size="30" text-anchor="middle" fill="%23221D12">G</text></svg>'>
+<title>Sonitura — a voice assistant that sees your screen</title>
+<meta name="description" content="Hold a key and ask. Sonitura looks at your screen as you speak, answers aloud, types where your cursor waits — riding the ChatGPT plan you already pay for. Open source, for macOS.">
+<meta property="og:title" content="Sonitura — a voice assistant that sees your screen">
+<meta property="og:description" content="Hold a key and ask. It looks as you speak. Open source; the mind is the subscription you already pay for.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%23F4EFE3"/><circle cx="32" cy="32" r="26" fill="none" stroke="%23221D12" stroke-width="2"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="%23221D12" stroke-width="1" opacity=".45"/><text x="32" y="43" font-family="Georgia,serif" font-size="30" text-anchor="middle" fill="%23221D12">S</text></svg>'>
 <link rel="stylesheet" href="assets/manner.css">
 <style>
 /* ============ the prospectus: page-specific composition ============ */
@@ -19,7 +19,7 @@
 .hero > * { min-width: 0; }
 .hero-in { text-align: center; margin-top: clamp(28px, 5vh, 62px); }
 
-.wordmark { font-size: clamp(64px, 10.5vw, 142px); letter-spacing: 0.20em;
+.wordmark { font-size: clamp(52px, 8vw, 112px); letter-spacing: 0.20em;
             padding-left: 0.20em; margin: 0;
             color: var(--ink); }
 .wordmark-rule { max-width: 420px; margin: clamp(14px, 2.4vh, 24px) auto; }
@@ -48,7 +48,7 @@
 .divider { display: flex; justify-content: center; padding: clamp(26px, 4.5vh, 44px) 0; }
 .divider canvas { width: 300px; height: 22px; }
 
-#manner { padding-top: clamp(96px, 13vh, 140px); }
+#how { padding-top: clamp(96px, 13vh, 140px); }
 
 /* ---------- I. the manner ---------- */
 .clauses { list-style: none; max-width: 980px; margin: 0 auto; }
@@ -177,7 +177,7 @@
   .cmdwell code { white-space: pre-wrap; word-break: break-all; }
 }
 @media (max-width: 480px) {
-  .wordmark { font-size: clamp(44px, 16.5vw, 64px); }
+  .wordmark { font-size: clamp(30px, 12.5vw, 50px); }
 }
 </style>
 </head>
@@ -187,11 +187,11 @@
 
 <header class="masthead">
   <div class="sheet masthead-in">
-    <svg class="monogram" viewBox="0 0 64 64" aria-label="Glance monogram">
+    <svg class="monogram" viewBox="0 0 64 64" aria-label="Sonitura monogram">
       <circle cx="32" cy="32" r="29" fill="none" stroke="#221D12" stroke-width="1.5"/>
       <circle cx="32" cy="32" r="24.5" fill="none" stroke="#221D12" stroke-width="0.75" opacity=".5"/>
       <text x="32" y="42.5" font-family="Caslon Display, Georgia, serif" font-size="30"
-            text-anchor="middle" fill="#221D12">G</text>
+            text-anchor="middle" fill="#221D12">S</text>
     </svg>
     <nav aria-label="Contents">
       <a href="#how" data-n="I" aria-label="How it works"><span>How it works</span></a>
@@ -199,7 +199,7 @@
       <a href="#memory" data-n="III" aria-label="Memory"><span>Memory</span></a>
       <a href="#details" data-n="IV" aria-label="Details"><span>Details</span></a>
       <a href="#download" data-n="V" aria-label="Download"><span>Download</span></a>
-      <a class="gh" href="https://github.com/SYFT8/glance">GitHub</a>
+      <a class="gh" href="https://github.com/SYFT8/sonitura">GitHub</a>
     </nav>
   </div>
 </header>
@@ -207,9 +207,9 @@
 <main>
 
 <!-- ==================== the sheet's face ==================== -->
-<section class="hero" aria-label="Glance">
+<section class="hero" aria-label="Sonitura">
   <div class="sheet hero-in">
-    <h1 class="wordmark">GLANCE</h1>
+    <h1 class="wordmark">SONITURA</h1>
     <hr class="rule-fleuron wordmark-rule"><!-- lozenge inserted by script -->
     <p class="dictum">Hold a key and ask. It looks at your screen as you speak,
        answers aloud, types where your cursor waits, and points at the spot
@@ -259,7 +259,7 @@
         <p class="body"><span class="versal">Remember</span> — It keeps a private
           profile of you, built from your own transcripts — local, plain Markdown,
           yours to edit or delete.</p>
-        <p class="note"><span class="path">~/.glance</span> — never uploaded</p>
+        <p class="note"><span class="path">~/.sonitura</span> — never uploaded</p>
       </li>
     </ol>
   </div>
@@ -281,7 +281,7 @@
         <div class="seal-col">
           <button class="seal" id="seal" aria-label="Press and hold to run the demo">
             <canvas id="sealplate"></canvas>
-            <span class="g">G</span>
+            <span class="g">S</span>
             <span class="ring" aria-hidden="true">
               <svg width="100%" height="100%" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="49"></circle>
@@ -333,11 +333,11 @@
     </header>
     <div class="memory-grid">
       <div class="passage">
-        <p class="dropcap">Glance keeps a private profile of you, built at idle
+        <p class="dropcap">Sonitura keeps a private profile of you, built at idle
           hours from the transcripts your other AI tools leave behind — the ones
           deleted after thirty days if nobody saves them. It learns your projects,
           your preferences, the way you like things done.</p>
-        <p>All of it is plain Markdown in <span class="path">~/.glance</span>.
+        <p>All of it is plain Markdown in <span class="path">~/.sonitura</span>.
           Open it. Read every line. Delete what you dislike. None of it leaves
           this machine.</p>
       </div>
@@ -383,7 +383,7 @@
         <li><span class="term">Model</span><span class="dots"></span>
             <span class="worth">your ChatGPT plan, via the official Codex CLI <sup class="mark">§</sup></span></li>
         <li><span class="term">Memory</span><span class="dots"></span>
-            <span class="worth">built from your own transcripts; in <span class="path">~/.glance</span> — edit or delete</span></li>
+            <span class="worth">built from your own transcripts; in <span class="path">~/.sonitura</span> — edit or delete</span></li>
         <li><span class="term">Safety</span><span class="dots"></span>
             <span class="worth">never presses Send on its own; Esc stops everything</span></li>
         <li><span class="term">License</span><span class="dots"></span>
@@ -412,11 +412,11 @@
         <span class="sc lbl-faint doorterm">Terminal</span>
         <div>
           <h3>One command.</h3>
-          <p>Installs to <span class="path">~/.glance/app</span> and gives you a
-             <span class="path">glance</span> command.
-             <span class="path">glance setup</span> takes two guided minutes.</p>
+          <p>Installs to <span class="path">~/.sonitura/app</span> and gives you a
+             <span class="path">sonitura</span> command.
+             <span class="path">sonitura setup</span> takes two guided minutes.</p>
           <div class="well cmdwell">
-            <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash</code>
+            <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash</code>
             <button class="quiet-link" id="transcribe" aria-label="Copy the install command"
                     aria-live="polite">Copy</button>
           </div>
@@ -424,12 +424,13 @@
         </div>
       </div>
       <div class="doorrow">
-        <span class="sc lbl-faint doorterm">Glance.app</span>
+        <span class="sc lbl-faint doorterm">Mac app</span>
         <div>
           <h3>The menu-bar app.</h3>
-          <p>Signed and notarized for Apple silicon, macOS 13 or later.
-             Drag to Applications; macOS asks its permissions on first use.</p>
-          <a class="btn btn-ox" href="https://github.com/SYFT8/glance/releases/latest">Download</a>
+          <p>For Apple silicon, macOS 13 or later. Drag to Applications;
+             right-click → Open the first time (not yet notarized), and
+             macOS asks its permissions on first use.</p>
+          <a class="btn btn-ox" href="https://github.com/SYFT8/sonitura/releases/latest">Download</a>
           <p class="fine">Intel Mac? Use the terminal install.</p>
         </div>
       </div>
@@ -449,9 +450,9 @@
                M18 10.5 L18 17.5 M14.97 15.75 L21.03 12.25 M21.03 15.75 L14.97 12.25"/>
     </svg>
     <div class="links">
-      <a class="quiet-link" href="https://github.com/SYFT8/glance">GitHub</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/glance/blob/main/LICENSE">MIT License</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/glance/blob/main/BLUEPRINT.md">Blueprint</a>
+      <a class="quiet-link" href="https://github.com/SYFT8/sonitura">GitHub</a>
+      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/master/LICENSE">MIT License</a>
+      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/master/BLUEPRINT.md">Blueprint</a>
     </div>
     <p class="sc imprint"><a href="https://syft8.com" style="text-decoration:none">Syft8</a> · MMXXVI</p>
   </div>
@@ -473,7 +474,7 @@
 
   /* microprint horizon */
   const mp = $("#microprint");
-  mp.textContent = "ONE SCREENSHOT, AT THE MOMENT OF ASKING · IT LISTENS ONLY WHILE HELD · GLANCE · ".repeat(70);
+  mp.textContent = "ONE SCREENSHOT, AT THE MOMENT OF ASKING · IT LISTENS ONLY WHILE HELD · SONITURA · ".repeat(70);
 
   /* the hero plate — set a little toward the outer margin, as vignettes are */
   const plate = new Rosette($("#plate"), { mode: "sun", seed: SEED,

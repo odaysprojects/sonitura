@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Glance — The Console: a desktop window in the house manner.
+"""Sonitura — Console: a desktop window in the house manner.
 
 A pywebview (WKWebView) shell around site/console.html. It does not replace
-the assistant; it attends to it: shows whether Glance is in service, keeps a
-readable ledger of what was heard / spoken / typed (parsed from
-~/.glance/glance.log), and offers the small courtesies — begin attendance,
-open the log, memory status, quit.
+the assistant; it attends to it: shows whether Sonitura is running, keeps a
+readable log of what was heard / spoken / typed (parsed from the state dir's
+glance.log), and offers the small courtesies — start it, open the log,
+memory status, quit.
 
 Run:  .venv/bin/python desktop.py
 """
@@ -52,9 +52,10 @@ def _memory_line():
 
 
 def _other_instance_pids():
-    """Glance processes that are not us (terminal main.py, menubar, Glance.app)."""
+    """Sonitura processes that are not us (terminal main.py, menubar, the .app)."""
     pids = set()
-    for pattern in ("main.py", "menubar.py", "Glance.app/Contents/MacOS/Glance"):
+    for pattern in ("main.py", "menubar.py", "Sonitura.app/Contents/MacOS/Sonitura",
+                    "Glance.app/Contents/MacOS/Glance"):
         try:
             out = subprocess.run(["pgrep", "-f", pattern], capture_output=True,
                                  text=True, timeout=3).stdout.split()
@@ -164,7 +165,7 @@ class Api:
         subprocess.Popen(["osascript", "-e", 'tell application "Terminal" to activate'])
 
     def open_source(self):
-        subprocess.Popen(["open", "https://github.com/SYFT8/glance"])
+        subprocess.Popen(["open", "https://github.com/SYFT8/sonitura"])
 
     def quit(self):
         import webview
@@ -176,7 +177,7 @@ def main():
     import webview
     api = Api()
     webview.create_window(
-        "Glance",
+        "Sonitura",
         "file://" + os.path.join(HERE, "site", "console.html"),
         js_api=api,
         width=1080, height=740, min_size=(880, 620),

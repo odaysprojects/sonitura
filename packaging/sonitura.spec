@@ -1,5 +1,5 @@
-# PyInstaller spec for Glance.app (menu-bar build). Run via packaging/build.sh
-# from the repo root: .venv/bin/python -m PyInstaller packaging/glance.spec
+# PyInstaller spec for Sonitura.app (menu-bar build). Run via packaging/build.sh
+# from the repo root: .venv/bin/python -m PyInstaller packaging/sonitura.spec
 import os
 
 from PyInstaller.utils.hooks import collect_all
@@ -34,28 +34,28 @@ exe = EXE(
     pyz,
     a.scripts,
     exclude_binaries=True,
-    name="Glance",
+    name="Sonitura",
     console=False,
     target_arch=None,  # build on the arch you ship (arm64; ctranslate2 has no universal2)
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="Glance")
+coll = COLLECT(exe, a.binaries, a.datas, name="Sonitura")
 app = BUNDLE(
     coll,
-    name="Glance.app",
-    icon=os.path.join(ROOT, "packaging", "Glance.icns")
-    if os.path.exists(os.path.join(ROOT, "packaging", "Glance.icns")) else None,
-    bundle_identifier="dev.burnban.glance",
+    name="Sonitura.app",
+    icon=os.path.join(ROOT, "packaging", "Sonitura.icns")
+    if os.path.exists(os.path.join(ROOT, "packaging", "Sonitura.icns")) else None,
+    bundle_identifier="com.syft8.sonitura",
     info_plist={
-        "CFBundleName": "Glance",
-        "CFBundleDisplayName": "Glance",
+        "CFBundleName": "Sonitura",
+        "CFBundleDisplayName": "Sonitura",
         "CFBundleShortVersionString": VERSION,
         "CFBundleVersion": VERSION,
         "LSUIElement": True,  # menu-bar app: no Dock icon
         "NSHighResolutionCapable": True,
         "NSMicrophoneUsageDescription":
-            "Glance listens while you hold the hotkey so you can talk to your screen.",
+            "Sonitura listens while you hold the hotkey so you can talk to your screen.",
         "NSAppleEventsUsageDescription":
-            "Glance opens Terminal for the guided memory setup.",
+            "Sonitura opens Terminal for the guided memory setup.",
         "LSMinimumSystemVersion": "13.0",
     },
 )

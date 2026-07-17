@@ -1,4 +1,4 @@
-"""Mirror all console output to ~/.glance/glance.log with timestamps.
+"""Mirror all console output to STATE_DIR/glance.log with timestamps.
 
 The app narrates everything it does via print(); tee-ing stdout/stderr gives a
 reviewable session log (including tracebacks) without touching call sites.

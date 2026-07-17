@@ -1,197 +1,209 @@
-# Glance
+<div align="center">
 
-An open-source, screen-aware voice assistant for macOS — hold a hotkey, talk to your
-screen, get a spoken answer (with an on-screen pointer when it helps), dictate into
-any app, or tell it to **click and type on your screen for you**. The intelligence
-layer is **the subscription you already pay for**: your ChatGPT plan's Codex quota
-via the official `codex` CLI (or, experimentally, a Claude subscription via the
-Claude Code CLI).
+# S O N I T U R A
 
-All original code. Every layer that commercial screen-assistants buy from paid
-third-party services is replaced with a local, free, or subscription-covered
-alternative:
+**A voice assistant that sees your screen.**
 
-| Layer | Typical paid assistant stack | Glance |
+Hold a key and ask. It looks at your screen as you speak, answers out loud,
+types where your cursor waits, and points at the spot that matters.
+Open source, for macOS — and the mind is the ChatGPT plan you already pay for.
+
+**[sonitura.com](https://sonitura.com)** · **[Download for Mac](https://github.com/SYFT8/sonitura/releases/latest)** · MIT
+
+</div>
+
+---
+
+## What it does
+
+| You | It |
+|---|---|
+| hold **fn + ⌃** and ask about what's on screen | answers out loud in ~6 seconds, and marks the exact spot on screen when one matters |
+| hold **fn + ⌃ + ⌘** and ramble | types your words back **rewritten for the app you're in** — a reply in Mail, a command in Terminal, a prompt in your editor — at your cursor |
+| hold **right ⌘** and talk | types you verbatim in ~0.4s — local transcription, no AI rewrite, no round-trip |
+| say **"type …"** / **"write …"** | composes it and types it into the app instead of talking back |
+| say **"agent, …"** | clicks and types on your actual screen, one visible step at a time — it never presses Send, Submit, or Delete on its own, and **Esc** stops it |
+| say **"code, …"** | hands the task to an autonomous coding agent confined to its own workspace folder, then reads you the result |
+| press **Esc** | stops the voice, cancels the recording, aborts the agent |
+
+It listens **only while the keys are held**. There is no wake word.
+
+## The stack
+
+All original code. Every layer that commercial screen-assistants rent from
+metered services is local, free, or covered by the subscription you already have:
+
+| Layer | Typical paid assistant | Sonitura |
 |---|---|---|
-| Speech-to-text | cloud STT service (metered) | faster-whisper, 100% local (~0.6s, `tiny.en` is faster) |
+| Speech-to-text | cloud STT (metered) | faster-whisper, 100% local (~0.6s; `tiny.en` for ~0.4s dictation) |
 | Intelligence | metered LLM API behind a proxy | your ChatGPT plan's Codex quota, via the official `codex` CLI |
-| Text-to-speech | cloud voice service (metered) | built-in macOS `say` |
-| Computer use (clicks & types for you) | usually a paid add-on | built in: `"agent, …"` |
+| Text-to-speech | cloud voice (metered) | Kokoro-82M running locally on Apple Silicon (MLX) — near-premium quality, ~6× realtime, fully offline; falls back to macOS `say` |
+| Computer use | usually a paid add-on | built in: `"agent, …"` |
+| Memory | a cloud profile you can't read | plain local Markdown + SQLite you can open, edit, delete |
 | Platform | closed-source app | open Python you can read and hack |
 
-## Is using the subscription this way allowed?
+## Install
 
-Yes — **as long as everything goes through the official CLI**, which is exactly what
-Glance does. The lines, as of July 2026:
+**The Mac app** — download the latest DMG from
+[releases](https://github.com/SYFT8/sonitura/releases/latest), drag to
+Applications. macOS 13+, Apple Silicon.
+Current builds are not yet notarized: **right-click → Open** the first time.
 
-- ✅ Codex is [included with ChatGPT plans](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)
-  (Free, Go, Plus, Pro, Business, Edu, Enterprise), authenticated with `codex login`.
-- ✅ Non-interactive/programmatic use via [`codex exec`](https://developers.openai.com/codex/cli)
-  is an officially documented workflow, and usage draws from your plan's agentic
-  usage pool ([pricing & limits](https://developers.openai.com/codex/pricing)).
-  Glance only ever shells out to the unmodified `codex` binary.
-- ❌ What is **not** allowed ([OpenAI Terms of Use](https://openai.com/policies/)):
-  extracting the OAuth token from `~/.codex/auth.json` and calling backend endpoints
-  from your own code, sharing account credentials, or using your account to power a
-  service for other people (reselling access). Glance never reads that file.
-- 🔁 If you share or publish this app, every user signs in with **their own** account
-  (`codex login`) — bring-your-own-subscription, the same model the Codex CLI
-  ecosystem uses.
+**The terminal edition** — one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash
+sonitura setup   # guided, ~2 min: rescue your AI history, pick an engine, build memory
+sonitura
+```
+
+Installs to `~/.sonitura/app` with its own virtualenv and a `sonitura` command;
+re-run the same line to update. Intel Macs: use this channel.
+
+**The brain** (both channels): the official Codex CLI, signed in with your
+ChatGPT account —
+
+```bash
+brew install codex && codex login
+```
+
+First run, macOS asks for **Microphone**, **Screen Recording**,
+**Accessibility**, and **Input Monitoring** — once each, in System Settings →
+Privacy & Security. The app walks you through them; grant them to your
+terminal app if you use the terminal edition.
+
+## From a checkout
+
+```bash
+git clone https://github.com/SYFT8/sonitura && cd sonitura
+python3.12 -m venv .venv                      # 3.11–3.12; tkinter needed for the pointer
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py --selftest
+.venv/bin/python main.py
+```
 
 ## How it works
 
 ```
-hold fn+⌃ (+⌘ = smart dictation) · ⌃⌥ also works · hold right-⌘ = fast dictation
+hold fn+⌃ (+⌘ = smart dictation) · ⌃⌥ also works · hold right-⌘ = raw dictation
         │
-        ├── screencapture …                   screenshot at logical resolution
+        ├── screencapture …                   one screenshot, at the moment you ask
         └── mic recording (sounddevice)       until you release the keys
                     │
         faster-whisper (local, private)       speech → text  (~0.6s)
                     │
-   fast dictation? ─┴── type it, done (no LLM, no screenshot)
+   raw dictation? ──┴── type it, done (no LLM, no screenshot)
                     │
         codex exec --ephemeral --ignore-user-config -s read-only \
           -i screen.png -c model_reasoning_effort=low -- "<prompt>"
                     │                         your ChatGPT-plan quota, official CLI
     ┌───────────────┼────────────────┬─────────────────┐
  assistant       dictation        "agent, …"        "code, …"
- say(1) +        rewritten for    look→act loop:    codex exec
- [POINT:x,y]     the app you're   JSON action per   -s workspace-write
- overlay         in, Cmd+V'd      turn (--output-   sandboxed to
-                                  schema), Quartz   ~/GlanceWorkspace
-                                  clicks & types
+ local neural    rewritten for    look→act loop:    codex exec
+ voice +         the app you're   one JSON action   -s workspace-write,
+ on-screen       in, typed at     per turn, real    confined to its
+ pointer         your cursor      clicks & keys     workspace folder
 ```
 
-The screen agent ("agent, reply to this tweet") loops: screenshot → the model returns
-ONE structured action (`click/double_click/right_click/type/key/scroll/wait/done/fail`,
-schema-enforced) → Glance posts the real mouse/keyboard event → screenshot again.
-Guardrails: it is instructed to **never press send/post/submit/delete unless you
-explicitly asked**, a step cap (default 8), an anti-repeat stop, **Esc aborts**, and
-`GLANCE_DRY_RUN=1` prints actions instead of performing them so you can watch what it
-*would* do.
+The screen agent loops screenshot → one schema-enforced action
+(`click / type / key / scroll / wait / done / fail`) → a real mouse or
+keyboard event → screenshot again. Guardrails: it is instructed never to
+press Send/Post/Submit/Delete unless you explicitly asked, a step cap
+(default 8), an anti-repeat stop, **Esc aborts**, and `GLANCE_DRY_RUN=1`
+prints actions instead of performing them so you can watch what it *would* do.
 
-Everything except the model call is local. Screenshots go to OpenAI (that is the point
-of a screen-aware assistant) — be conscious of what's on screen when you trigger it.
+## What leaves your machine
 
-## Install
+- **Your question** — transcribed locally first; the text goes to the model
+  provider you chose, through their official CLI, under your own login.
+- **One screenshot** — taken at the moment you ask, never before, never after.
+  That is the entire point of a screen-aware assistant; be conscious of what's
+  on screen when you trigger it.
+- **Nothing else.** Voice audio is transcribed on-device. The memory, the
+  transcript archive, the logs — all local. No account, no telemetry.
 
-**One command (terminal edition):**
+## Memory
+
+Sonitura keeps a private profile of you, distilled at idle hours from the
+transcripts your other AI tools leave behind (Claude Code deletes them after
+30 days — Sonitura rescues them first). It learns your projects, your
+preferences, the way you like things done, and brings that context to every
+answer.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash
-glance setup   # guided: rescue your AI history, pick an engine, build memory
-glance
+python -m memory setup             # guided: scan → protect → pick engine → import → auto-refresh
+python -m memory search "query"    # full-text search over what it learned
+python -m memory status            # pipeline counts
 ```
 
-**Menu-bar app:** download `Glance.app` from the
-[latest release](https://github.com/SYFT8/glance/releases/latest)
-(macOS 13+, Apple Silicon), drag to Applications. Landing page: `site/index.html`.
-Building/signing your own DMG: [RELEASING.md](RELEASING.md).
+Everything lives in the state dir (`~/.sonitura`, or `~/.glance` on
+pre-rename installs): the rescued archive, `memory.sqlite`, and a
+`profile.md` you can open, edit, or delete line by line. Distillation runs
+in throttled background batches so it never eats the plan limits you need
+for real work; a year of history costs under $1 on a cheap API key, or $0
+extra on your plan.
 
-## Quick start (from a checkout)
+## Is riding my subscription allowed?
 
-```bash
-# 1. the brain: official Codex CLI, signed in with your ChatGPT account
-brew install codex        # or: npm i -g @openai/codex
-codex login
+Yes — **as long as everything goes through the official CLI**, which is
+exactly what Sonitura does:
 
-# 2. this app (Python 3.11–3.12 recommended; needs tkinter for the pointer)
-cd glance
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+- Codex is [included with ChatGPT plans](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan),
+  authenticated with `codex login`.
+- Non-interactive [`codex exec`](https://developers.openai.com/codex/cli) is an
+  officially documented workflow; usage draws from your plan's agentic pool
+  ([pricing & limits](https://developers.openai.com/codex/pricing)). Sonitura
+  only ever shells out to the unmodified `codex` binary.
+- What's **not** allowed (and what Sonitura never does): extracting OAuth
+  tokens from `~/.codex/auth.json`, spoofing clients, or reselling your
+  account's access. Every user signs in with their own account.
+- A Claude subscription works too, experimentally, via the official
+  Claude Code CLI — same rules, same reasoning.
 
-# 3. verify, then run
-.venv/bin/python main.py --selftest
-.venv/bin/python main.py
-```
+## Configuration
 
-First run: macOS will prompt to grant your terminal app **Microphone**,
-**Screen Recording**, **Accessibility**, and **Input Monitoring** (System Settings →
-Privacy & Security). Restart the terminal app after granting Screen Recording.
-The first transcription also downloads the whisper model (~75 MB for `base.en`).
-
-## Using it
-
-| Action | What happens |
-|---|---|
-| hold **fn + ⌃ Control** (or ⌃+⌥), talk, release | screenshot + your words → spoken answer; a pulsing blue dot points at the spot on screen when the model includes `[POINT:x,y]` |
-| hold **fn + ⌃ + ⌘ Cmd** (or ⌃⌥⌘), talk, release | screen-aware dictation: your rambling is rewritten for the app you're in (Gmail → a reply in your voice, Claude Code → a proper prompt, terminal → a command) and typed into it |
-| hold **right-⌘** alone, talk, release | fast raw dictation: exactly what you said, typed in ~0.4s, no AI rewrite, no screenshot. If you press another key while holding it, it's treated as a normal shortcut |
-| say **"type ‹…›"** or **"write ‹…›"** (talk hotkey) | typed into the frontmost app instead of spoken back — "type an apology for the delay" composes it and inserts it |
-| say **"agent, ‹task›"** (normal hotkey) | the model operates your screen — clicks the reply box, types the reply — one verified action at a time; it stops *before* pressing Send unless you told it to send. **Esc aborts** |
-| say **"code, ‹task›"** (normal hotkey) | an autonomous Codex coding agent works with write access *only* inside `~/GlanceWorkspace`; the result is read aloud |
-| **Esc** | stop the voice / cancel the recording / abort the screen agent |
-
-## Configuration (environment variables)
+Environment variables (the `GLANCE_` prefix is the project's original name,
+kept for compatibility):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `GLANCE_BACKEND` | `codex` | `codex` or `claude` (experimental: rides a Claude subscription via `claude -p`) |
-| `GLANCE_MODEL` | account default | model override passed to the CLI (`-m` / `--model`) |
-| `GLANCE_REASONING` | `low` | codex reasoning effort; `low` keeps voice answers snappy |
-| `GLANCE_WHISPER_MODEL` | `base.en` | STT for the screen-aware modes; `small`/`large-v3-turbo` = more accurate/multilingual |
-| `GLANCE_FAST_WHISPER_MODEL` | `tiny.en` | STT for fast raw dictation (~390ms); set to `base.en` if you see typos |
-| `GLANCE_VOICE` | system voice | any `say -v ?` voice, e.g. `Samantha` |
-| `GLANCE_SPEECH_RATE` | system rate | words per minute, e.g. `200` |
-| `GLANCE_POINTER` | `1` | set `0` to disable the overlay |
-| `GLANCE_AGENT_MAX_STEPS` | `8` | step cap for the screen-control agent |
-| `GLANCE_DRY_RUN` | `0` | `1` = screen agent prints actions instead of performing them |
-| `GLANCE_AGENT_WORKSPACE` | `~/GlanceWorkspace` | the only directory the coding agent may write to |
-| `GLANCE_CODEX_USER_CONFIG` | `0` | `1` = load your `~/.codex/config.toml` (MCP servers etc.) into every query — slower |
+| `GLANCE_BACKEND` | `codex` | `codex` or `claude` (experimental) |
+| `GLANCE_MODEL` | account default | model override passed to the CLI |
+| `GLANCE_REASONING` | `low` | codex reasoning effort; `low` keeps answers snappy |
+| `GLANCE_WHISPER_MODEL` | `base.en` | STT for the smart modes; `small` / `large-v3-turbo` for accuracy or other languages |
+| `GLANCE_FAST_WHISPER_MODEL` | `tiny.en` | STT for raw dictation (~0.4s) |
+| `GLANCE_TTS` | `auto` | `auto` / `kokoro` / `say` |
+| `GLANCE_TTS_VOICE` | `af_heart` | Kokoro voice |
+| `GLANCE_TTS_SPEED` | `1.05` | speech speed |
+| `GLANCE_POINTER` | `1` | `0` disables the on-screen pointer |
+| `GLANCE_AGENT_MAX_STEPS` | `8` | step cap for the screen agent |
+| `GLANCE_DRY_RUN` | `0` | `1` = agent prints actions instead of performing them |
 | `GLANCE_TIMEOUT` | `240` | seconds before a model call is abandoned |
 
-## What it costs & measured speed
+## Speed & cost
 
-Nothing beyond what you already pay: every query draws from your ChatGPT plan's
-Codex/agentic usage allowance. STT and TTS are local and free. Measured on an Apple
-Silicon Mac: **~0.4s** fast dictation (`tiny.en`, warmed at startup), **~0.7s**
-transcription in the smart modes (`base.en`), **~6s** for a spoken screen answer,
-**~5s per step** for the screen agent (a click-and-done task ran in 9s).
+Nothing beyond what you already pay. Measured on an Apple Silicon Mac:
+**~0.4s** raw dictation, **~0.7s** transcription in the smart modes, **~6s**
+for a spoken screen answer, **~5s per step** for the screen agent.
 
 ## Notes & limits
 
-- Your codex CLI may ship native `computer_use` / `browser_use` features — they only
-  engage in interactive sessions today, not `codex exec`, which is why Glance drives
-  the loop itself. For heavy browser automation, interactive `codex` is a good companion.
-- Screen-agent accuracy depends on the model's visual grounding; in testing it clicked
-  a described target dead-center, but start with `GLANCE_DRY_RUN=1` to build trust.
-- Main display only for now; the overlay may not float above full-screen apps.
+- The Mac app is Apple Silicon only (ctranslate2 ships no universal2 wheels);
+  Intel Macs use the terminal install.
+- Screen-agent accuracy depends on the model's visual grounding — start with
+  `GLANCE_DRY_RUN=1` to build trust.
+- Main display only for now; the pointer overlay may not float above
+  full-screen apps.
+- macOS re-confirms Screen Recording permission periodically (OS-wide
+  behavior, one click when it appears).
 
-## Memory (preview)
+## Colophon
 
-Glance is growing a local, persistent memory of you, distilled from your existing AI
-conversation history (`~/.claude/projects`, `~/.codex/sessions`). Product vision:
-[BLUEPRINT.md](BLUEPRINT.md) · evidence behind the design: [RESEARCH.md](RESEARCH.md).
+Formerly known as *Glance*. The landing page at
+[sonitura.com](https://sonitura.com) is engraved by algorithm, fresh for
+every visitor — the source for it lives in [`site/`](site/).
+Product vision: [BLUEPRINT.md](BLUEPRINT.md) · research behind the memory
+design: [RESEARCH.md](RESEARCH.md) · packaging: [RELEASING.md](RELEASING.md).
 
-```bash
-python -m memory setup             # guided setup: scan → protect → pick engine → import → auto-refresh
-python -m memory search "query"    # full-text search over what it learned
-python -m memory status            # pipeline counts
-# power users / scripting:
-python -m memory archive           # rescue transcripts (Claude Code deletes them after 30 days!)
-python -m memory ingest --dry-run  # pending sessions + cost estimate, no LLM calls
-python -m memory ingest            # distill sessions into ~/.glance/memory.sqlite
-```
-
-After setup, the main app keeps memory fresh on its own: `main.py` runs an hourly
-idle-time pass (archive + a capped distillation batch) and shows a `🧠 memory:` status
-line at startup. Choices persist in `~/.glance/memory.json`.
-
-Distillation engine: `GLANCE_MEMORY_ENGINE` = `auto` (default) · `api` · `codex` · `claude`.
-`api` talks to any OpenAI-compatible endpoint (`GLANCE_MEMORY_API_KEY` /
-`GLANCE_MEMORY_API_BASE` / `GLANCE_MEMORY_MODEL`, default `gpt-5-nano` — a year's backlog
-costs well under $1; point the base at Ollama or LM Studio for a fully local path).
-Subscription engines are capped per run (`GLANCE_MEMORY_SUBSCRIPTION_LIMIT`, default 25)
-so background distillation never eats the plan limits you need for real work. Transcripts,
-archive, and memory never leave your machine.
-
-## Roadmap / ideas
-
-- menu-bar app (rumps) instead of a terminal process
-- persistent `codex app-server` session for multi-turn memory and lower latency
-- nicer voices via Piper/Kokoro TTS, active-window-only capture, multi-monitor
-- delegate browser tasks to codex's native browser_use once it works headless
-
-## License
-
-MIT — see [LICENSE](LICENSE). Not affiliated with OpenAI or Anthropic.
+MIT — see [LICENSE](LICENSE). A [Syft8](https://syft8.com) work.
+Not affiliated with OpenAI or Anthropic.

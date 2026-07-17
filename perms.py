@@ -35,7 +35,7 @@ def input_monitoring_ok():
 
 
 def input_monitoring_request():
-    """Triggers the system prompt (and registers Glance in the pane)."""
+    """Triggers the system prompt (and registers Sonitura in the pane)."""
     _iokit.IOHIDRequestAccess(_KIOHID_LISTEN)
 
 

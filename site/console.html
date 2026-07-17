@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Glance — The Console</title>
+<title>Sonitura — Console</title>
 <link rel="stylesheet" href="assets/manner.css">
 <style>
 /* ============ the console: a desk, not a document ============ */
@@ -72,9 +72,9 @@ body { user-select: none; -webkit-user-select: none; cursor: default; }
       <circle cx="32" cy="32" r="29" fill="none" stroke="#221D12" stroke-width="1.5"/>
       <circle cx="32" cy="32" r="24.5" fill="none" stroke="#221D12" stroke-width="0.75" opacity=".5"/>
       <text x="32" y="42.5" font-family="Caslon Display, Georgia, serif" font-size="30"
-            text-anchor="middle" fill="#221D12">G</text>
+            text-anchor="middle" fill="#221D12">S</text>
     </svg>
-    <span class="title">Glance · Console</span>
+    <span class="title">Sonitura · Console</span>
     <span class="right">
       <span class="sc lbl-faint" id="c-version">v —</span>
       <span class="sc lbl-faint" id="c-engine">engine —</span>
@@ -133,7 +133,7 @@ body { user-select: none; -webkit-user-select: none; cursor: default; }
   </section>
 
   <footer class="c-foot">
-    <button class="btn btn-ox" id="b-attend">Start Glance</button>
+    <button class="btn btn-ox" id="b-attend">Start</button>
     <button class="btn" id="b-log">Open log file</button>
     <button class="btn" id="b-memory">Memory setup</button>
     <button class="btn" id="b-source">GitHub</button>
@@ -190,8 +190,8 @@ body { user-select: none; -webkit-user-select: none; cursor: default; }
       disc.listen(!!st.listening);
       const b = $("#b-attend");
       if (st.running && !child) { b.textContent = "Running elsewhere"; b.disabled = true; }
-      else if (st.running && child) { b.textContent = "Stop Glance"; b.disabled = false; }
-      else { b.textContent = "Start Glance"; b.disabled = false; child = false; }
+      else if (st.running && child) { b.textContent = "Stop"; b.disabled = false; }
+      else { b.textContent = "Start"; b.disabled = false; child = false; }
 
       const lg = await api().ledger();
       $("#c-count").textContent = lg.count === 0 ? "nothing yet" :

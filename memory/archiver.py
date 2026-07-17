@@ -1,4 +1,4 @@
-"""Rescue AI-CLI transcripts into a Glance-owned archive before the CLIs prune them.
+"""Rescue AI-CLI transcripts into a Sonitura-owned archive before the CLIs prune them.
 
 Claude Code deletes transcripts older than cleanupPeriodDays (default: 30 days!) on
 startup, so ~/.claude/projects is a wasting asset. Codex keeps ~/.codex/sessions, but
@@ -27,7 +27,7 @@ def _iter_jsonl(root):
 
 
 def run(db, quiet=False):
-    """Copy new/changed .jsonl transcripts into ~/.glance/archive/<source>/…"""
+    """Copy new/changed .jsonl transcripts into the state dir's archive/<source>/…"""
     stats = {}
     for source, root in SOURCES:
         copied = skipped = failed = bytes_copied = 0

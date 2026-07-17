@@ -2,7 +2,7 @@
 import os
 import sys
 
-APP_NAME = "Glance"
+APP_NAME = "Sonitura"
 
 
 def _version():
@@ -71,14 +71,23 @@ CODE_TRIGGERS = ("hey coder", "coder", "code")
 TYPE_TRIGGERS = ("type", "dictate", "write")
 AGENT_MAX_STEPS = int(os.environ.get("GLANCE_AGENT_MAX_STEPS", "8"))
 DRY_RUN = _bool("GLANCE_DRY_RUN", False)  # print screen-control actions, don't do them
+_ws_env = os.environ.get("GLANCE_AGENT_WORKSPACE")
+_ws_old = os.path.expanduser("~/GlanceWorkspace")   # pre-rename installs keep theirs
 AGENT_WORKSPACE = os.path.expanduser(
-    os.environ.get("GLANCE_AGENT_WORKSPACE", "~/GlanceWorkspace"))
+    _ws_env if _ws_env else (_ws_old if os.path.isdir(_ws_old) else "~/SonituraWorkspace"))
 
 # --- Fast dictation (hold right-Cmd) ---
 FAST_MIN_HOLD_SECONDS = 0.35
 
 # --- Internal state (screenshots, backend output files) ---
-STATE_DIR = os.path.expanduser("~/.glance")
+# New installs live in ~/.sonitura; existing ~/.glance installs keep their data.
+def _default_state_dir():
+    new = os.path.expanduser("~/.sonitura")
+    old = os.path.expanduser("~/.glance")
+    return old if (os.path.isdir(old) and not os.path.isdir(new)) else new
+
+
+STATE_DIR = _default_state_dir()
 
 # --- Memory / personalization (preview: archiver + stage-1 ingestion) ---
 # Verbatim transcript archive + distilled per-session records live under STATE_DIR:

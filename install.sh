@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Glance installer (terminal edition) — one command, no Xcode, no API key needed.
+# Sonitura installer (terminal edition) — one command, no Xcode, no API key needed.
 #
-#   curl -fsSL https://raw.githubusercontent.com/SYFT8/glance/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash
 #
-# Installs into ~/.glance/app with its own virtualenv and puts a `glance`
+# Installs into ~/.sonitura/app with its own virtualenv and puts a `sonitura`
 # command on your PATH. Re-running updates in place. Nothing is installed
 # system-wide except the launcher symlink.
 set -euo pipefail
 
-REPO="${GLANCE_REPO:-https://github.com/SYFT8/glance}"
-DIR="${GLANCE_HOME_APP:-$HOME/.glance/app}"
+REPO="${SONITURA_REPO:-https://github.com/SYFT8/sonitura}"
+DIR="${SONITURA_HOME_APP:-$HOME/.sonitura/app}"
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 
@@ -22,7 +22,7 @@ for c in python3.12 python3.11 python3; do
   fi
 done
 if [ -z "$PYBIN" ]; then
-  echo "Glance needs Python 3.11+ — easiest fix:  brew install python@3.12"
+  echo "Sonitura needs Python 3.11+ — easiest fix:  brew install python@3.12"
   exit 1
 fi
 
@@ -40,7 +40,7 @@ elif [ -f "$DIR/main.py" ]; then
   say "▸ existing install found (non-git) — leaving sources as-is"
 else
   command -v git >/dev/null 2>&1 || { echo "needs git:  xcode-select --install"; exit 1; }
-  say "▸ downloading Glance"
+  say "▸ downloading Sonitura"
   git clone --depth 1 "$REPO" "$DIR"
 fi
 
@@ -57,9 +57,9 @@ say "▸ installing dependencies (first run downloads the speech model later)"
 BIN_DIR="/usr/local/bin"
 [ -w "$BIN_DIR" ] || BIN_DIR="$HOME/.local/bin"
 mkdir -p "$BIN_DIR"
-cat > "$BIN_DIR/glance" <<EOF
+cat > "$BIN_DIR/sonitura" <<EOF
 #!/bin/sh
-# Glance launcher — installed by install.sh
+# Sonitura launcher — installed by install.sh
 DIR="$DIR"
 cd "\$DIR" || exit 1
 case "\${1:-}" in
@@ -69,7 +69,7 @@ case "\${1:-}" in
   *)        exec "\$DIR/.venv/bin/python" main.py "\$@" ;;
 esac
 EOF
-chmod +x "$BIN_DIR/glance"
+chmod +x "$BIN_DIR/sonitura"
 case ":$PATH:" in *":$BIN_DIR:"*) PATH_OK=1 ;; *) PATH_OK=0 ;; esac
 
 # --- the brain ---
@@ -78,7 +78,7 @@ command -v codex >/dev/null 2>&1 && [ -f "$HOME/.codex/auth.json" ] && BRAIN="co
 [ -z "$BRAIN" ] && command -v claude >/dev/null 2>&1 && BRAIN="claude CLI"
 
 say ""
-say "✅ Glance installed."
+say "✅ Sonitura installed."
 echo
 if [ -z "$BRAIN" ]; then
   echo "   1. Give it a brain (the subscription you already pay for):"
@@ -87,10 +87,10 @@ else
   echo "   1. Brain detected: $BRAIN ✓"
 fi
 echo "   2. Let it get to know you (guided, ~2 minutes):"
-echo "        glance setup"
+echo "        sonitura setup"
 echo "   3. Run it:"
-echo "        glance"
+echo "        sonitura"
 echo
 echo "   First launch: macOS will ask for Microphone, Screen Recording,"
 echo "   Accessibility, and Input Monitoring — grant them to your terminal app."
-[ "$PATH_OK" = 1 ] || echo "   NOTE: add $BIN_DIR to your PATH to use the 'glance' command."
+[ "$PATH_OK" = 1 ] || echo "   NOTE: add $BIN_DIR to your PATH to use the 'sonitura' command."

@@ -1,7 +1,7 @@
 """Screen-control agent: look at the screen, decide ONE action, perform it, repeat.
 
 The model only ever sees screenshots and returns a single JSON action per turn
-(shape enforced with codex's --output-schema); Glance posts the actual mouse and
+(shape enforced with codex's --output-schema); Sonitura posts the actual mouse and
 keyboard events locally via Quartz. Esc aborts between steps. GLANCE_DRY_RUN=1
 prints actions instead of performing them.
 """

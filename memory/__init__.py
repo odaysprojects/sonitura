@@ -1,4 +1,4 @@
-"""Glance memory (preview) — local archive + distillation of your AI conversation history.
+"""Sonitura memory (preview) — local archive + distillation of your AI conversation history.
 
 Stage M0/M1 of the burnban.dev blueprint (see BLUEPRINT.md):
   archiver  — rescues ~/.claude/projects and ~/.codex/sessions transcripts into
