@@ -1,12 +1,12 @@
-# burnban.dev — Product Blueprint
+# Sonitura — Product Blueprint
 
-*The product vision for shipping Glance as a consumer app. Evidence and citations behind every decision here live in [RESEARCH.md](RESEARCH.md). Status markers: ✅ built · 🚧 in progress · ⬜ planned.*
+*The product vision for shipping Sonitura as a consumer app. Evidence and citations behind every decision here live in [RESEARCH.md](RESEARCH.md). Status markers: ✅ built · 🚧 in progress · ⬜ planned.*
 
 ## The pitch
 
 **An assistant that actually knows you — and keeps everything it knows on your Mac.**
 
-You already talk to AI all day: Claude Code, Codex, ChatGPT. Those conversations contain who you are — your projects, your preferences, your decisions, how you like things done. Today that knowledge evaporates (Claude Code literally deletes it after 30 days). burnban.dev turns it into a living local memory, and puts a voice on top: hold a key, talk to your screen, and get answers from an agent that remembers every project you've worked on — powered by the AI subscription you already pay for, with every byte of memory staying on your machine.
+You already talk to AI all day: Claude Code, Codex, ChatGPT. Those conversations contain who you are — your projects, your preferences, your decisions, how you like things done. Today that knowledge evaporates (Claude Code literally deletes it after 30 days). Sonitura turns it into a living local memory, and puts a voice on top: hold a key, talk to your screen, and get answers from an agent that remembers every project you've worked on — powered by the AI subscription you already pay for, with every byte of memory staying on your machine.
 
 ## Who it's for
 
@@ -27,7 +27,7 @@ You already talk to AI all day: Claude Code, Codex, ChatGPT. Those conversations
                         ┌──────────────────────────────────────────┐
   your AI history       │ ARCHIVER ✅                               │
   ~/.claude/projects ───┤ continuously copies transcripts into     │
-  ~/.codex/sessions  ───┤ ~/.glance/archive/ before the CLIs       │
+  ~/.codex/sessions  ───┤ ~/.sonitura/archive/ before the CLIs     │
                         │ prune them (Claude Code: 30 days!)       │
                         └──────────────────┬───────────────────────┘
                                            │ background, idle-time
@@ -105,10 +105,10 @@ You already talk to AI all day: Claude Code, Codex, ChatGPT. Those conversations
 |---|---|---|
 | **M0 — Save the data** | Archiver rescuing transcripts from the 30-day purge; SQLite manifest | ✅ |
 | **M1 — Understand the data** | Ingestion: parsers for both corpora, secret redaction, stage-1 distillation via pluggable engines, FTS search CLI | ✅ |
-| **M1.5 — Guided setup** | `python -m memory setup`: scan → protect transcripts (consent) → engine pick w/ quick guides → cost/quota preview → import → auto-refresh opt-in; choices persist in `~/.glance/memory.json`; the app refreshes hourly at idle. Terminal version of the M4 GUI wizard — steps and copy transfer 1:1 | ✅ |
+| **M1.5 — Guided setup** | `python -m memory setup`: scan → protect transcripts (consent) → engine pick w/ quick guides → cost/quota preview → import → auto-refresh opt-in; choices persist in `~/.sonitura/memory.json`; the app refreshes hourly at idle. Terminal version of the M4 GUI wizard — steps and copy transfer 1:1 | ✅ |
 | **M2 — Know the user** | Stage-2 consolidation → `profile.md` + day/week rollups; bi-temporal facts; embedding index | ⬜ |
 | **M3 — Use it live** | Profile + retrieved memories injected into the voice loop; "remember this" voice command; verbatim drill-down tool | ⬜ |
-| **M4 — Ship it** | 🚧 Shipped: menu-bar Glance.app (menubar.py + PyInstaller, `packaging/build.sh` builds/signs/notarizes a DMG), one-command `install.sh`, landing page (`site/index.html`), RELEASING.md. Remaining: Developer-ID signing + notarization (needs Apple account), Sparkle auto-update, GUI config screen, Kokoro TTS + ElevenLabs/xAI voice plugins, Parakeet STT | 🚧 |
+| **M4 — Ship it** | 🚧 Shipped: menu-bar Sonitura.app (menubar.py + PyInstaller, `packaging/build.sh` builds/signs/notarizes a DMG), one-command `install.sh`, landing page (`site/index.html`), RELEASING.md. Remaining: Developer-ID signing + notarization (needs Apple account), Sparkle auto-update, GUI config screen, Kokoro TTS + ElevenLabs/xAI voice plugins, Parakeet STT | 🚧 |
 | **M5 — Grow** | Electron/Tauri shell, Windows, ChatGPT-export importer, richer graph memory if evals demand it | ⬜ |
 
 ## What success looks like

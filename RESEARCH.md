@@ -1,10 +1,10 @@
-# burnban.dev — memory layer & productization research
+# Sonitura — memory layer & productization research
 
 *2026-07-15. Deep-research run: 5 search angles, 24 sources fetched, 120 claims extracted, 25 adversarially verified (3-vote), 0 refuted; plus 3 targeted follow-up agents for packaging, ToS/auth, and voice. Facts below marked ✅ survived 3-0 verification; unmarked facts are from the follow-up agents (single-pass, sourced).*
 
 ## Verdict
 
-**Build the memory layer yourself — prompts + SQLite + Markdown + embeddings — and copy the shapes OpenAI and Anthropic already shipped. Do not embed a third-party memory framework.** Between Feb and May 2026, OpenAI shipped *exactly* the architecture Glance needs inside Codex CLI (local two-stage background distillation, quota-gated), and Claude Code ships on-by-default Markdown auto-memory. The peer-reviewed and ablation evidence says distilled profiles must sit **on top of** retained verbatim transcripts, never replace them. Every needed component is embeddable-license or self-written.
+**Build the memory layer yourself — prompts + SQLite + Markdown + embeddings — and copy the shapes OpenAI and Anthropic already shipped. Do not embed a third-party memory framework.** Between Feb and May 2026, OpenAI shipped *exactly* the architecture Sonitura needs inside Codex CLI (local two-stage background distillation, quota-gated), and Claude Code ships on-by-default Markdown auto-memory. The peer-reviewed and ablation evidence says distilled profiles must sit **on top of** retained verbatim transcripts, never replace them. Every needed component is embeddable-license or self-written.
 
 ---
 
@@ -21,8 +21,8 @@
 
 **Mitigations applied/required:**
 - `"cleanupPeriodDays": 3650` added to `~/.claude/settings.json` on this machine (2026-07-15).
-- The product must ship an **archiver** on day one: copy verbatim JSONL into a Glance-owned archive outside the pruning path. The corpus is a wasting asset on every user's machine.
-- Native Codex memories **do not capture `codex exec` sessions** (only interactive), are experimental and off by default (codex-cli 0.144.x) — so Glance cannot delegate memory to it and must run its own extraction over `~/.codex/sessions`. ✅
+- The product must ship an **archiver** on day one: copy verbatim JSONL into a Sonitura-owned archive outside the pruning path. The corpus is a wasting asset on every user's machine.
+- Native Codex memories **do not capture `codex exec` sessions** (only interactive), are experimental and off by default (codex-cli 0.144.x) — so Sonitura cannot delegate memory to it and must run its own extraction over `~/.codex/sessions`. ✅
 
 ## 2. Landscape — who does what, what to copy, what to skip
 
@@ -48,7 +48,7 @@
 
 **Distilled structure must augment verbatim text, never replace it.** (a) Ablation: chunks∪artifacts union matches chunks-only; artifacts alone forfeit accuracy. (b) Distillation study: best retrieval = verbatim BM25 + distilled vector fusion. (c) OpenAI's shipped design: rollouts durable, memory a rebuildable cache. → Two-layer store.
 
-### End-to-end precedent for Glance's exact pipeline ✅
+### End-to-end precedent for Sonitura's exact pipeline ✅
 
 A real 4,182-conversation / 14,340-exchange `~/.claude/projects` corpus was distilled by **Claude Haiku 4.5 via `claude --print --model haiku`** (also as a stop hook) into four-field structured records (exchange_core, specific_context, room_assignments, files_touched): 371 → 38 tokens/exchange, **11× compression**, 12,427 objects. Retrieval: all vector-search configs statistically undegraded after compression; **all BM25 configs degraded**; best overall = verbatim-BM25 + distilled-vector fusion (MRR 0.759 > 0.745 best verbatim). (Single-author preprint, n=1 corpus — but it is literally this use case.)
 
@@ -57,7 +57,7 @@ A real 4,182-conversation / 14,340-exchange `~/.claude/projects` corpus was dist
 ```
                     ┌────────────────────────────────────────────┐
  ~/.claude/projects │  ARCHIVER (day one): copy JSONL out of     │
- ~/.codex/sessions ─┤  the 30-day pruning path → ~/.glance/      │
+ ~/.codex/sessions ─┤  the 30-day pruning path → ~/.sonitura/    │
                     │  archive/ (verbatim source of truth)       │
                     └───────────────┬────────────────────────────┘
                                     │ idle-time daemon (jobs table w/ lease+retry)
@@ -141,7 +141,7 @@ A real 4,182-conversation / 14,340-exchange `~/.claude/projects` corpus was dist
 1. **Archiver** (protect the wasting asset) + `cleanupPeriodDays` bump. ← *do first, it's days of work and every day loses data*
 2. Stage-1 ingestion: parse both JSONL formats → filter to user/assistant text (drops ~90% of bytes) → per-session structured extraction → SQLite. Backlog via gpt-5-nano batch (<$1).
 3. Stage-2 consolidation: TiMem rollups (session→day→week→profile.md) + bi-temporal fact stamps; idle-time jobs loop.
-4. Retrieval into Glance's voice pipeline: eager profile injection + sqlite-vec over distilled records + FTS5 drill-down tool.
+4. Retrieval into Sonitura's voice pipeline: eager profile injection + sqlite-vec over distilled records + FTS5 drill-down tool.
 5. Menu-bar .app: PyInstaller + Developer ID + notarize + Sparkle; first-run permissions wizard; config screen (native window or webview).
 6. Provider abstraction: TTS/STT/engine registries per §6–7; Kokoro bundled default.
 7. Later: Electron/Tauri shell (Python sidecar), Windows port, richer graph memory if evals demand it.

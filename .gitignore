@@ -3,6 +3,8 @@
 __pycache__/
 *.pyc
 *.png
+# link-preview card — must ship with the site
+!site/assets/og.png
 .DS_Store
 .remember/
 build/

@@ -1,14 +1,12 @@
 <div align="center">
 
-# S O N I T U R A
-
-**A voice assistant that sees your screen.**
+<img src="site/assets/og.png" alt="Sonitura — a voice assistant that sees your screen" width="860">
 
 Hold a key and ask. It looks at your screen as you speak, answers out loud,
 types where your cursor waits, and points at the spot that matters.
 Open source, for macOS — and the mind is the ChatGPT plan you already pay for.
 
-**[sonitura.com](https://sonitura.com)** · **[Download for Mac](https://github.com/SYFT8/sonitura/releases/latest)** · MIT
+**[sonitura.com](https://sonitura.com)** &nbsp;·&nbsp; **[Install](#install)** &nbsp;·&nbsp; **[Releases](https://github.com/SYFT8/sonitura/releases/latest)** &nbsp;·&nbsp; MIT
 
 </div>
 
@@ -48,12 +46,11 @@ metered services is local, free, or covered by the subscription you already have
 
 ## Install
 
-**The Mac app** — download the latest DMG from
-[releases](https://github.com/SYFT8/sonitura/releases/latest), drag to
-Applications. macOS 13+, Apple Silicon.
-Current builds are not yet notarized: **right-click → Open** the first time.
-
-**The terminal edition** — one command:
+> [!TIP]
+> **Recommended — the terminal edition.** One line. No Xcode, no unsigned-app
+> warning, works on Intel *and* Apple Silicon, and updates in place. Permissions
+> go to a tool you already trust (your terminal) rather than a fresh app macOS
+> has never seen.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/master/install.sh | bash
@@ -61,20 +58,38 @@ sonitura setup   # guided, ~2 min: rescue your AI history, pick an engine, build
 sonitura
 ```
 
-Installs to `~/.sonitura/app` with its own virtualenv and a `sonitura` command;
-re-run the same line to update. Intel Macs: use this channel.
+Installs to `~/.sonitura/app` with its own virtualenv and puts a `sonitura`
+command on your PATH; re-run the same line to update.
 
-**The brain** (both channels): the official Codex CLI, signed in with your
-ChatGPT account —
+<details>
+<summary><b>Prefer a Mac app?</b> — the DMG (Apple Silicon)</summary>
+
+<br>
+
+Download the latest DMG from
+[releases](https://github.com/SYFT8/sonitura/releases/latest) and drag it to
+Applications. macOS 13+, Apple Silicon.
+
+> [!NOTE]
+> The app isn't notarized yet, so macOS Gatekeeper blocks the first launch.
+> Open it via **System Settings → Privacy & Security → "Open Anyway."**
+> (On macOS 15+, right-click → Open no longer bypasses this.) The terminal
+> edition avoids the warning entirely.
+
+</details>
+
+**The brain** (either edition) — the official Codex CLI, signed in with your
+ChatGPT account:
 
 ```bash
 brew install codex && codex login
 ```
 
-First run, macOS asks for **Microphone**, **Screen Recording**,
-**Accessibility**, and **Input Monitoring** — once each, in System Settings →
-Privacy & Security. The app walks you through them; grant them to your
-terminal app if you use the terminal edition.
+> [!IMPORTANT]
+> On first run macOS asks once each for **Microphone**, **Screen Recording**,
+> **Accessibility**, and **Input Monitoring** (System Settings → Privacy &
+> Security). Sonitura walks you through them; grant them to your terminal app
+> if you use the terminal edition.
 
 ## From a checkout
 
