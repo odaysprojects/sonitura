@@ -429,7 +429,7 @@
              <span class="path">sonitura</span> command.
              <span class="path">sonitura setup</span> takes two guided minutes.</p>
           <div class="well cmdwell">
-            <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/master/install.sh | bash</code>
+            <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash</code>
             <button class="quiet-link" id="transcribe" aria-label="Copy the install command"
                     aria-live="polite">Copy</button>
           </div>
@@ -440,9 +440,10 @@
         <span class="sc lbl-faint doorterm">Mac app</span>
         <div>
           <h3>The menu-bar app.</h3>
-          <p>For Apple silicon, macOS 13 or later. Drag to Applications;
-             right-click → Open the first time (not yet notarized), and
-             macOS asks its permissions on first use.</p>
+          <p>For Apple silicon, macOS 13 or later. Drag to Applications. Not
+             notarized yet, so open the first launch via System Settings →
+             Privacy &amp; Security → “Open Anyway”; macOS asks its permissions
+             on first use.</p>
           <a class="btn btn-ox" href="https://github.com/SYFT8/sonitura/releases/latest">Download</a>
           <p class="fine">Intel Mac? Use the terminal install.</p>
         </div>
@@ -475,8 +476,8 @@
     </svg>
     <div class="links">
       <a class="quiet-link" href="https://github.com/SYFT8/sonitura">GitHub</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/master/LICENSE">MIT License</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/master/BLUEPRINT.md">Blueprint</a>
+      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/main/LICENSE">MIT License</a>
+      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/main/BLUEPRINT.md">Blueprint</a>
     </div>
     <p class="sc imprint"><a href="https://syft8.com" style="text-decoration:none">Syft8</a> · MMXXVI</p>
   </div>
@@ -694,7 +695,7 @@
     } catch (_) {
       e.target.textContent = "Copy failed";
     }
-    transcribeTimer = setTimeout(() => { e.target.textContent = "Transcribe"; }, 2400);
+    transcribeTimer = setTimeout(() => { e.target.textContent = "Copy"; }, 2400);
   });
 })();
 </script>

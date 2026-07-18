@@ -53,7 +53,7 @@ metered services is local, free, or covered by the subscription you already have
 > has never seen.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash
 sonitura setup   # guided, ~2 min: rescue your AI history, pick an engine, build memory
 sonitura
 ```
