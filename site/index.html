@@ -10,14 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sonitura">
 <meta property="og:url" content="https://sonitura.com/">
-<meta property="og:image" content="https://raw.githubusercontent.com/SYFT8/sonitura/main/site/assets/og.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/odaysprojects/sonitura/main/site/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sonitura — a voice assistant that sees your screen">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sonitura — a voice assistant that sees your screen">
 <meta name="twitter:description" content="Hold a key and ask. It looks at your screen as you speak, answers aloud, types where your cursor waits. Open source, for macOS.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/SYFT8/sonitura/main/site/assets/og.png">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/odaysprojects/sonitura/main/site/assets/og.png">
 <link rel="canonical" href="https://sonitura.com/">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%23F4EFE3"/><circle cx="32" cy="32" r="26" fill="none" stroke="%23221D12" stroke-width="2"/><circle cx="32" cy="32" r="21.5" fill="none" stroke="%23221D12" stroke-width="1" opacity=".45"/><text x="32" y="43" font-family="Georgia,serif" font-size="30" text-anchor="middle" fill="%23221D12">S</text></svg>'>
 <link rel="stylesheet" href="assets/manner.css">
@@ -189,6 +189,12 @@
   .cmdwell code { white-space: pre-wrap; word-break: break-all; }
 }
 @media (max-width: 480px) {
+  .masthead-in { gap: 10px; flex-wrap: wrap; }
+  .masthead nav { gap: 7px; flex-wrap: wrap; }
+  .hero-in { max-width: 100%; }
+  .colophon .links { gap: 12px; flex-wrap: wrap; }
+  .leaders li { flex-wrap: wrap; }
+  .leaders .worth { overflow-wrap: anywhere; }
   .wordmark { font-size: clamp(30px, 12.5vw, 50px); }
 }
 </style>
@@ -211,7 +217,7 @@
       <a href="#memory" data-n="III" aria-label="Memory"><span>Memory</span></a>
       <a href="#details" data-n="IV" aria-label="Details"><span>Details</span></a>
       <a href="#download" data-n="V" aria-label="Download"><span>Download</span></a>
-      <a class="gh" href="https://github.com/SYFT8/sonitura">GitHub</a>
+      <a class="gh" href="https://github.com/odaysprojects/sonitura">GitHub</a>
     </nav>
   </div>
 </header>
@@ -228,7 +234,8 @@
        that matters.</p>
     <div class="hero-acts">
       <a class="btn" href="#download">Download</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/sonitura">Free &amp; open source · github.com/SYFT8/sonitura</a>
+      <a class="quiet-link" href="#details">Check permissions</a>
+      <a class="quiet-link" href="https://github.com/odaysprojects/sonitura">Open source on GitHub</a>
     </div>
   </div>
   <div class="horizon-wrap">
@@ -251,8 +258,7 @@
     <ol class="clauses">
       <li class="clause">
         <p class="body"><span class="versal">Talk</span> — Hold fn + Control and ask
-          about whatever is on screen. It answers out loud, briefly. It listens only
-          while the keys are held — there is no wake word.</p>
+          about whatever is on screen. It answers out loud, briefly. When Sonitura asks a question, the microphone can reopen after you release the keys. Press Esc to skip the reply.</p>
         <p class="note">a spoken answer in about six seconds<br>
            <span class="manicule">☞</span> it marks the spot on screen</p>
       </li>
@@ -264,15 +270,14 @@
       </li>
       <li class="clause">
         <p class="body"><span class="versal">Act</span> — Say <em>“agent, …”</em> and
-          it clicks and types on your screen, one visible step at a time. It won't
-          press Send on its own, and Esc stops it.</p>
+          it clicks and types on your screen, one visible step at a time. It takes new screenshots as it works. Supervise actions and press Esc to stop.</p>
         <p class="note">say “code, …” for a coding agent<br>in its own workspace</p>
       </li>
       <li class="clause">
         <p class="body"><span class="versal">Remember</span> — It keeps a private
           profile of you, built from your own transcripts — local, plain Markdown,
           yours to edit or delete.</p>
-        <p class="note"><span class="path">~/.sonitura</span> — never uploaded</p>
+        <p class="note"><span class="path">~/.sonitura</span> — check your memory settings</p>
       </li>
     </ol>
   </div>
@@ -350,9 +355,8 @@
           hours from the transcripts your other AI tools leave behind — the ones
           deleted after thirty days if nobody saves them. It learns your projects,
           your preferences, the way you like things done.</p>
-        <p>All of it is plain Markdown in <span class="path">~/.sonitura</span>.
-          Open it. Read every line. Delete what you dislike. None of it leaves
-          this machine.</p>
+        <p>You can edit the Markdown profile in <span class="path">~/.sonitura</span>.
+          Setup can archive transcripts locally and send text to the memory engine you choose.</p>
       </div>
       <figure class="card specimen">
         <div class="spec-head">
@@ -392,19 +396,20 @@
         <li><span class="term">Voice</span><span class="dots"></span>
             <span class="worth">the Mac’s built-in</span></li>
         <li><span class="term">Screenshots</span><span class="dots"></span>
-            <span class="worth">one, at the moment you ask — never before, never after</span></li>
+            <span class="worth">none for raw dictation · new images for replies and agent steps</span></li>
         <li><span class="term">Model</span><span class="dots"></span>
             <span class="worth">your ChatGPT plan, via the official Codex CLI <sup class="mark">§</sup></span></li>
         <li><span class="term">Memory</span><span class="dots"></span>
             <span class="worth">built from your own transcripts; in <span class="path">~/.sonitura</span> — edit or delete</span></li>
         <li><span class="term">Safety</span><span class="dots"></span>
-            <span class="worth">never presses Send on its own; Esc stops everything</span></li>
+            <span class="worth">supervise screen actions · press Esc to stop</span></li>
         <li><span class="term">License</span><span class="dots"></span>
             <span class="worth">MIT — free, open source, no account</span></li>
       </ul>
       <div class="tariff-foot">
+        <p class="footnote">Right Command types locally. Questions and rewrites can send your words and main display to the selected provider. When Sonitura asks a question, it can listen again without a keypress. An answer can trigger another screenshot. Screen agents capture successive steps. Quit to stop capture. Logs, the last screenshot and model output can remain on disk. <a href="https://github.com/odaysprojects/sonitura#what-leaves-your-machine">Read the mode guide</a>.</p>
         <p class="footnote"><span class="mark">‡</span> macOS asks for Microphone,
-          Screen&nbsp;Recording, Accessibility, and Input&nbsp;Monitoring — once each.</p>
+          Screen&nbsp;Recording, Accessibility, and Input&nbsp;Monitoring. Review each permission before granting access.</p>
         <p class="footnote"><span class="mark">§</span> A Claude plan works too,
           experimentally — official CLIs either way, under your own login.</p>
       </div>
@@ -420,6 +425,7 @@
     <header class="chapterhead">
       <h2>Download</h2>
     </header>
+    <p class="chapterlede">Both the v0.1.0 release source and the current terminal code allow hands-free replies. The microphone can reopen after a question, and your answer can trigger another screenshot. Press Esc to skip. <a href="#details">Review capture and storage</a> before installing.</p>
     <div class="card delivery-sheet">
       <div class="doorrow">
         <span class="sc lbl-faint doorterm">Terminal</span>
@@ -429,22 +435,19 @@
              <span class="path">sonitura</span> command.
              <span class="path">sonitura setup</span> takes two guided minutes.</p>
           <div class="well cmdwell">
-            <code id="curl">curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash</code>
+            <code id="curl">curl -fsSL https://raw.githubusercontent.com/odaysprojects/sonitura/main/install.sh | bash</code>
             <button class="quiet-link" id="transcribe" aria-label="Copy the install command"
                     aria-live="polite">Copy</button>
           </div>
-          <p class="fine">Re-run to update.</p>
+          <p class="fine">The terminal installer follows the source repository and can differ from the Mac app.</p>
         </div>
       </div>
       <div class="doorrow">
         <span class="sc lbl-faint doorterm">Mac app</span>
         <div>
           <h3>The menu-bar app.</h3>
-          <p>For Apple silicon, macOS 13 or later. Drag to Applications. Not
-             notarized yet, so open the first launch via System Settings →
-             Privacy &amp; Security → “Open Anyway”; macOS asks its permissions
-             on first use.</p>
-          <a class="btn btn-ox" href="https://github.com/SYFT8/sonitura/releases/latest">Download</a>
+          <p>For Apple silicon, macOS 13 or later. The v0.1.0 disk image is listed as unnotarized. The capture notes describe the published source. The packaged app has not been independently tested here.</p>
+          <a class="btn btn-ox" href="https://github.com/odaysprojects/sonitura/releases/tag/v0.1.0">View v0.1.0</a>
           <p class="fine">Intel Mac? Use the terminal install.</p>
         </div>
       </div>
@@ -456,11 +459,11 @@
              agent, the memory, and this page are open Python and HTML you
              can read in an afternoon.</p>
           <p style="margin-top:16px"><a class="quiet-link"
-             href="https://github.com/SYFT8/sonitura">github.com/SYFT8/sonitura</a></p>
+             href="https://github.com/odaysprojects/sonitura">Source on GitHub</a></p>
         </div>
       </div>
     </div>
-    <p class="sc delivery-line">Free&nbsp;&nbsp;·&nbsp;&nbsp;MIT&nbsp;&nbsp;·&nbsp;&nbsp;no&nbsp;account&nbsp;&nbsp;·&nbsp;&nbsp;no&nbsp;telemetry</p>
+    <p class="sc delivery-line">Free · MIT · Bring your own model account</p>
   </div>
 </section>
 
@@ -475,9 +478,9 @@
                M18 10.5 L18 17.5 M14.97 15.75 L21.03 12.25 M21.03 15.75 L14.97 12.25"/>
     </svg>
     <div class="links">
-      <a class="quiet-link" href="https://github.com/SYFT8/sonitura">GitHub</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/main/LICENSE">MIT License</a>
-      <a class="quiet-link" href="https://github.com/SYFT8/sonitura/blob/main/BLUEPRINT.md">Blueprint</a>
+      <a class="quiet-link" href="https://github.com/odaysprojects/sonitura">GitHub</a>
+      <a class="quiet-link" href="https://github.com/odaysprojects/sonitura/blob/main/LICENSE">MIT License</a>
+      <a class="quiet-link" href="https://github.com/odaysprojects/sonitura/blob/main/BLUEPRINT.md">Blueprint</a>
     </div>
     <p class="sc imprint"><a href="https://syft8.com" style="text-decoration:none">Syft8</a> · MMXXVI</p>
   </div>
@@ -499,7 +502,7 @@
 
   /* microprint horizon */
   const mp = $("#microprint");
-  mp.textContent = "ONE SCREENSHOT, AT THE MOMENT OF ASKING · IT LISTENS ONLY WHILE HELD · SONITURA · ".repeat(70);
+  mp.textContent = "CHECK EACH MODE · ESC TO STOP · SONITURA · ".repeat(70);
 
   /* the hero plate — set a little toward the outer margin, as vignettes are */
   const plate = new Rosette($("#plate"), { mode: "sun", seed: SEED,
@@ -554,7 +557,7 @@
       seen: "A browser. Seven tabs, one worth keeping.",
       lbl: "Done", typedOut: false,
       out: "Six tabs closed; the docs kept. Nothing irreversible touched.",
-      note: "it never presses Send on its own — Esc stops it",
+      note: "review each step · Esc requests a stop",
       measure: "≈ 31s, agent †" },
   ];
 

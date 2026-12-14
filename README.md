@@ -6,7 +6,7 @@ Hold a key and ask. It looks at your screen as you speak, answers out loud,
 types where your cursor waits, and points at the spot that matters.
 Open source, for macOS — and the mind is the ChatGPT plan you already pay for.
 
-**[sonitura.com](https://sonitura.com)** &nbsp;·&nbsp; **[Install](#install)** &nbsp;·&nbsp; **[Releases](https://github.com/SYFT8/sonitura/releases/latest)** &nbsp;·&nbsp; MIT
+**[sonitura.com](https://sonitura.com)** &nbsp;·&nbsp; **[Install](#install)** &nbsp;·&nbsp; **[Releases](https://github.com/odaysprojects/sonitura/releases/latest)** &nbsp;·&nbsp; MIT
 
 </div>
 
@@ -20,11 +20,17 @@ Open source, for macOS — and the mind is the ChatGPT plan you already pay for.
 | hold **fn + ⌃ + ⌘** and ramble | types your words back **rewritten for the app you're in** — a reply in Mail, a command in Terminal, a prompt in your editor — at your cursor |
 | hold **right ⌘** and talk | types you verbatim in ~0.4s — local transcription, no AI rewrite, no round-trip |
 | say **"type …"** / **"write …"** | composes it and types it into the app instead of talking back |
-| say **"agent, …"** | clicks and types on your actual screen, one visible step at a time — it never presses Send, Submit, or Delete on its own, and **Esc** stops it |
+| say **"agent, …"** | clicks and types on your actual screen, one visible step at a time — it is instructed to pause before sensitive actions. Supervise it and use **Esc** to stop |
 | say **"code, …"** | hands the task to an autonomous coding agent confined to its own workspace folder, then reads you the result |
-| press **Esc** | stops the voice, cancels the recording, aborts the agent |
+| press **Esc** | cancels listening or speech and requests that the screen agent stop |
 
-It listens **only while the keys are held**. There is no wake word.
+**Before you grant access.** The [v0.1.0 release source](https://github.com/odaysprojects/sonitura/blob/v0.1.0/main.py)
+and [terminal source](https://github.com/odaysprojects/sonitura/blob/c448058ca0486e9c81844ad4bc4acc5a1fb95cfd/main.py)
+both allow hands-free replies. When Sonitura asks a question, the microphone can
+reopen after you release the keys. Press Esc to skip the reply. If you answer,
+Sonitura can take a fresh screenshot. The [mode guide](#what-leaves-your-machine)
+describes these source versions. The packaged Mac app has not been independently tested here.
+
 While it listens, a small card in a screen corner carries the engraving from
 the landing page, turning under your voice — then *composing*, *speaking*,
 *at work* — so you never wonder whether the keys registered. (`GLANCE_INDICATOR=0`
@@ -47,13 +53,12 @@ metered services is local, free, or covered by the subscription you already have
 ## Install
 
 > [!TIP]
-> **Recommended — the terminal edition.** One line. No Xcode, no unsigned-app
-> warning, works on Intel *and* Apple Silicon, and updates in place. Permissions
-> go to a tool you already trust (your terminal) rather than a fresh app macOS
-> has never seen.
+> **Terminal edition for Intel and Apple Silicon.** Review the installer and
+> [capture modes](#what-leaves-your-machine) before granting your terminal
+> microphone, screen recording, accessibility or input monitoring access.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SYFT8/sonitura/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/odaysprojects/sonitura/main/install.sh | bash
 sonitura setup   # guided, ~2 min: rescue your AI history, pick an engine, build memory
 sonitura
 ```
@@ -66,15 +71,13 @@ command on your PATH; re-run the same line to update.
 
 <br>
 
-Download the latest DMG from
-[releases](https://github.com/SYFT8/sonitura/releases/latest) and drag it to
-Applications. macOS 13+, Apple Silicon.
+The [v0.1.0 release](https://github.com/odaysprojects/sonitura/releases/tag/v0.1.0)
+includes a disk image for macOS 13+ on Apple Silicon.
 
 > [!NOTE]
-> The app isn't notarized yet, so macOS Gatekeeper blocks the first launch.
-> Open it via **System Settings → Privacy & Security → "Open Anyway."**
-> (On macOS 15+, right-click → Open no longer bypasses this.) The terminal
-> edition avoids the warning entirely.
+> The v0.1.0 disk image is described as unnotarized. Review the
+> [mode guide](#what-leaves-your-machine) and the release source before installing.
+> The terminal installer follows the repository and may differ from the disk image.
 
 </details>
 
@@ -86,15 +89,15 @@ brew install codex && codex login
 ```
 
 > [!IMPORTANT]
-> On first run macOS asks once each for **Microphone**, **Screen Recording**,
+> macOS can prompt for **Microphone**, **Screen Recording**,
 > **Accessibility**, and **Input Monitoring** (System Settings → Privacy &
-> Security). Sonitura walks you through them; grant them to your terminal app
-> if you use the terminal edition.
+> Security). Review the permissions for the app that runs Sonitura. For the
+> terminal edition, this can be your terminal app.
 
 ## From a checkout
 
 ```bash
-git clone https://github.com/SYFT8/sonitura && cd sonitura
+git clone https://github.com/odaysprojects/sonitura && cd sonitura
 python3.12 -m venv .venv                      # 3.11–3.12
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python main.py --selftest
@@ -106,8 +109,8 @@ python3.12 -m venv .venv                      # 3.11–3.12
 ```
 hold fn+⌃ (+⌘ = smart dictation) · ⌃⌥ also works · hold right-⌘ = raw dictation
         │
-        ├── screencapture …                   one screenshot, at the moment you ask
-        └── mic recording (sounddevice)       until you release the keys
+        ├── screencapture …                   initial screen capture for screen-aware modes
+        └── mic recording (sounddevice)       initial recording while held, then possible hands-free replies
                     │
         faster-whisper (local, private)       speech → text  (~0.6s)
                     │
@@ -133,13 +136,21 @@ prints actions instead of performing them so you can watch what it *would* do.
 
 ## What leaves your machine
 
-- **Your question** — transcribed locally first; the text goes to the model
-  provider you chose, through their official CLI, under your own login.
-- **One screenshot** — taken at the moment you ask, never before, never after.
-  That is the entire point of a screen-aware assistant; be conscious of what's
-  on screen when you trigger it.
-- **Nothing else.** Voice audio is transcribed on-device. The memory, the
-  transcript archive, the logs — all local. No account, no telemetry.
+Speech is transcribed on this Mac. Close private windows before using screen-aware modes.
+
+| Mode | What the model can receive |
+| --- | --- |
+| Right Command alone | Local verbatim dictation with no screenshot or model request. Text goes to the active app via the clipboard. |
+| Ask or rewrite | Transcribed text and a main-display screenshot. Questions can also include recent conversation. |
+| Hands-free replies | Following a spoken question, the microphone can reopen. An answer can send new text and a fresh image. Esc cancels listening. |
+| Screen agent | The task, action history and fresh screenshots on successive steps. Esc requests a stop. |
+| Coding agent | The spoken task and screen context. Review access to its working directory before use. |
+
+The selected provider processes model requests under your login. The state directory
+(`~/.sonitura` or the older `~/.glance`) can retain the last screenshot (`screen.png`),
+model output and logs containing dictated text. Quitting stops capture and leaves
+those files in place. Memory setup stores an archive locally and can process
+transcript content through the engine you select.
 
 ## Memory
 
